@@ -1138,6 +1138,7 @@ function fnv1a32(str) {
   }
   return (h >>> 0).toString(16).padStart(8, "0");
 }
+var MAX_SCREENSHOT_DATA_URL_CHARS = Math.ceil(5e6 / 3) * 4 + 64;
 async function saveRunForRunner(opts) {
   assertUsableBackend(opts.backend, "save-run");
   return saveRunTo(opts.backend, { ...opts, source: "github-runner" });
@@ -1189,6 +1190,10 @@ async function saveRunTo(backend, opts) {
   };
   if (notVerified.length > 0) body.notVerified = notVerified;
   if (opts.projectId) body.projectId = opts.projectId;
+  if (opts.screenshotDataUrl) {
+    if (opts.screenshotDataUrl.length <= MAX_SCREENSHOT_DATA_URL_CHARS) body.screenshotDataUrl = opts.screenshotDataUrl;
+    else body.screenshotTooLarge = true;
+  }
   if (isError && errorPayload) {
     body.errorCode = errorPayload.errorCode;
     body.isRetryable = errorPayload.isRetryable;
@@ -1210,7 +1215,8 @@ async function saveRunTo(backend, opts) {
       apikey: backend.anonKey
     },
     body: JSON.stringify(body),
-    signal: AbortSignal.timeout(15e3)
+    // A screenshot can add several MB to the upload.
+    signal: AbortSignal.timeout(body.screenshotDataUrl ? 3e4 : 15e3)
   });
   if (resp.ok) {
     console.log(`[fidel-ci] Run saved to Supabase (status: ${isError ? "error" : "complete"})`);
@@ -4636,7 +4642,9 @@ async function captureSnapshotViaLambda(lambdaUrl, lambdaSecret, options) {
       waitForLoadState: options.waitForLoadState ?? "networkidle",
       waitAfterLoadMs: options.waitAfterLoadMs ?? 500,
       waitForSelector: options.waitForSelector,
-      scrollToBottom: true
+      scrollToBottom: true,
+      // Same full-page JPEG web runs get, so the report can show the page.
+      captureScreenshot: true
     }),
     signal: AbortSignal.timeout(85e3)
     // Lambda timeout is 90s — abort 5s before to get a clean error
@@ -4657,7 +4665,8 @@ async function captureSnapshotViaLambda(lambdaUrl, lambdaSecret, options) {
     const semanticCount = Array.isArray(axTree.semanticNodes) ? axTree.semanticNodes.length : "?";
     console.log(`[fidel-runner] Snapshot Lambda AX tree: ${semanticCount} semantic nodes`);
   }
-  return { domElements: data.domElements, axTree };
+  const screenshotDataUrl = typeof data.screenshot === "string" && data.screenshot.length > 0 ? `data:image/jpeg;base64,${data.screenshot}` : null;
+  return { domElements: data.domElements, axTree, screenshotDataUrl };
 }
 function extractDesignSystemChecks(rawConfigJson) {
   if (!rawConfigJson) return [];
@@ -4934,6 +4943,7 @@ async function runCheck(check, figmaToken, pipelineUrl, supabaseToken, backend, 
     const snapshotLambdaSecret = process.env.SNAPSHOT_LAMBDA_SECRET || "";
     let domElements;
     let axTree = null;
+    let screenshotDataUrl = null;
     if (snapshotLambdaUrl) {
       if (!snapshotLambdaSecret) {
         console.log("[fidel-runner] Warning: SNAPSHOT_LAMBDA_SECRET is not set \u2014 Lambda may reject unauthenticated requests");
@@ -4947,6 +4957,7 @@ async function runCheck(check, figmaToken, pipelineUrl, supabaseToken, backend, 
       });
       domElements = lambdaResult.domElements;
       axTree = lambdaResult.axTree;
+      screenshotDataUrl = lambdaResult.screenshotDataUrl;
     } else {
       const snapshotResult = await captureSnapshot({
         url: check.url,
@@ -4988,7 +4999,8 @@ async function runCheck(check, figmaToken, pipelineUrl, supabaseToken, backend, 
       supabaseToken,
       elapsedMs,
       backend,
-      projectId: check.projectId
+      projectId: check.projectId,
+      screenshotDataUrl
     }).catch((err) => {
       console.log(`[fidel-runner] Save run failed (non-fatal): ${err.message}`);
     });

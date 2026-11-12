@@ -27266,6 +27266,7 @@ function fnv1a32(str) {
   }
   return (h >>> 0).toString(16).padStart(8, "0");
 }
+var MAX_SCREENSHOT_DATA_URL_CHARS = Math.ceil(5e6 / 3) * 4 + 64;
 async function saveRunToSupabaseWithOptions(opts) {
   return saveRunTo({ url: SUPABASE_URL, anonKey: SUPABASE_ANON_KEY }, opts);
 }
@@ -27316,6 +27317,10 @@ async function saveRunTo(backend, opts) {
   };
   if (notVerified.length > 0) body.notVerified = notVerified;
   if (opts.projectId) body.projectId = opts.projectId;
+  if (opts.screenshotDataUrl) {
+    if (opts.screenshotDataUrl.length <= MAX_SCREENSHOT_DATA_URL_CHARS) body.screenshotDataUrl = opts.screenshotDataUrl;
+    else body.screenshotTooLarge = true;
+  }
   if (isError && errorPayload) {
     body.errorCode = errorPayload.errorCode;
     body.isRetryable = errorPayload.isRetryable;
@@ -27337,7 +27342,8 @@ async function saveRunTo(backend, opts) {
       apikey: backend.anonKey
     },
     body: JSON.stringify(body),
-    signal: AbortSignal.timeout(15e3)
+    // A screenshot can add several MB to the upload.
+    signal: AbortSignal.timeout(body.screenshotDataUrl ? 3e4 : 15e3)
   });
   if (resp.ok) {
     console.log(`[fidel-ci] Run saved to Supabase (status: ${isError ? "error" : "complete"})`);
