@@ -11,9 +11,9 @@
   See plan 038 §7 / Step 10.
 -->
 
-# Fidel — design validation on every pull request
+# Rulaid — design validation on every pull request
 
-Fidel checks that what you shipped matches what was designed. It captures your live
+Rulaid checks that what you shipped matches what was designed. It captures your live
 page, reads your Figma frame, and comments on the pull request with the differences —
 colour, spacing, typography, missing elements.
 
@@ -27,7 +27,7 @@ Get started at **[usefidel.com](https://usefidel.com)**.
 
 > ### This repository is a generated release artifact
 >
-> Everything here is build output, published automatically from Fidel's source
+> Everything here is build output, published automatically from Rulaid's source
 > repository on each release. **Pull requests opened here cannot be merged** — the
 > next release would overwrite them.
 >
@@ -47,7 +47,7 @@ npx usefidel init
 
 ## Configuration
 
-Fidel reads **`fidel.config.json`** from the root of your repository. When it is
+Rulaid reads **`fidel.config.json`** from the root of your repository. When it is
 missing, the action fails with a link back to this section.
 
 ```json
@@ -106,7 +106,7 @@ Applied to every check that does not override them. Accepts `viewport`,
 
 ### `triggers`
 
-Controls which changed files cause a check to run. By default Fidel runs only when a
+Controls which changed files cause a check to run. By default Rulaid runs only when a
 pull request touches a frontend file:
 
 ```
@@ -142,7 +142,7 @@ with a `KEY`, `AUTH`, `SESSION`, `PAT`, `URI` or `DB` segment, names starting wi
 `SUPABASE_`, `FIDEL_`, `ACTIONS_`, `RUNNER_`, `INPUT_` or `AWS_`, and values shaped like a
 token, a JWT, a private key or a URL with a password. Referencing one fails the run with an
 error that names the variable (never its value): the resolved URL is fetched, stored with the
-run and linked from the pull-request comment, so it must not carry a secret. On the Fidel
+run and linked from the pull-request comment, so it must not carry a secret. On the Rulaid
 GitHub App, environment variables are not available at all; use `{pr}`, `{sha}` and
 `{branch}`.
 
@@ -161,18 +161,18 @@ appear in a fetched URL, a stored run and a pull-request comment.
 |---|---|---|
 | `config-path` | `fidel.config.json` | Path to the config file. |
 | `github-token` | `${{ github.token }}` | Token used to create or update the pull-request comment. |
-| `fail-on-drift` | unset (off) | Block the pull request when Fidel confirms a violation — drift or off-token — against a fully verified result. An **incomplete** result blocks regardless of this input — see below. |
+| `fail-on-drift` | unset (off) | Block the pull request when Rulaid confirms a violation — drift or off-token — against a fully verified result. An **incomplete** result blocks regardless of this input — see below. |
 | `fail-on-score` | `0` | **Deprecated — use `fail-on-drift`.** Fail the action when a successful check scores below this value (0–100). `0` never fails on score. Ignored when `fail-on-drift` is set. |
 
 ### What the two inputs gate, and what they don't
 
-They gate **enforcement**, never **evidence**. `result` reports `fail_violation` whenever Fidel
+They gate **enforcement**, never **evidence**. `result` reports `fail_violation` whenever Rulaid
 confirms a violation — drift or off-token — whether or not you chose to block on it, so "did
-Fidel find violations?" and "did the build fail?" stay separate questions.
+Rulaid find violations?" and "did the build fail?" stay separate questions.
 
-Neither input can make an **incomplete** result exit 0. If Fidel could not inspect the full
+Neither input can make an **incomplete** result exit 0. If Rulaid could not inspect the full
 required scope, the action exits non-zero and `result` is `incomplete`, with `partial-reasons`
-naming why. A result Fidel could not verify is never reported as a pass.
+naming why. A result Rulaid could not verify is never reported as a pass.
 
 `fail-on-score` is translated once into the same enforcement decision — it enforces only when
 a successful check actually scored below the threshold, exactly as before. Setting both inputs

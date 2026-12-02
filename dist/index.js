@@ -30233,6 +30233,12 @@ async function getFigmaSpecs(fileKey, nodeId, figmaToken) {
 
 // src/figma-auth.ts
 var import_path3 = __toESM(require("path"));
+
+// src/page-styles.ts
+var CLI_LOGO_SVG = `<svg width="30" height="30" viewBox="0 0 72 117" fill="none" aria-hidden="true"><path d="M11.2 116.2V20.4C11.2 13.2 12.8 8 16 4.8C19.333 1.6 24.267 0 30.8 0H52.4V15.8H31.6V116.2H11.2ZM0 48.2V33.8H51.8V48.2H0Z" fill="currentColor"></path><path d="M59.417 116C54.617 116 51.35 114.8 49.617 112.4C48.017 110 47.217 107.067 47.217 103.6C47.217 100.4 48.017 97.6 49.617 95.2C51.35 92.8 54.617 91.6 59.417 91.6C63.95 91.6 67.017 92.8 68.617 95.2C70.35 97.6 71.217 100.4 71.217 103.6C71.217 107.067 70.35 110 68.617 112.4C67.017 114.8 63.95 116 59.417 116Z" fill="#6236d4"></path></svg>`;
+var CLI_PAGE_HEADER = `<header class="A-head">${CLI_LOGO_SVG}</header>`;
+
+// src/figma-auth.ts
 var CREDENTIALS_DIR = import_path3.default.join(
   process.env.HOME || process.env.USERPROFILE || "~",
   ".fidel"

@@ -1,4 +1,4 @@
-name: 'Fidel Design Validation'
+name: 'Rulaid Design Validation'
 description: 'Validate rendered UI against Figma designs on every pull request. Posts severity-ranked issues with expected vs actual values. Zero-secret auth via GitHub OIDC.'
 branding:
   icon: 'check-circle'
@@ -14,7 +14,7 @@ inputs:
     required: false
     default: ${{ github.token }}
   fail-on-drift:
-    description: 'Block the PR when Fidel confirms drift against a fully verified result. Default off. An incomplete result blocks regardless of this input.'
+    description: 'Block the PR when Rulaid confirms drift against a fully verified result. Default off. An incomplete result blocks regardless of this input.'
     required: false
     # Deliberately NO default. An unset input reads as '' and must stay
     # distinguishable from an explicit 'false', or every existing consumer of
