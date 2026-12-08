@@ -1,10 +1,10 @@
 <!--
-  This file is the README published to the PUBLIC usefidel/fidel-action repo.
+  This file is the README published to the PUBLIC Rulaid/action repo.
   release-action.yml copies it to _release/README.md. It is NOT the README for
   github-action/ inside the monorepo, and NOT the README published to npm.
 
   It MUST keep a `## Configuration` heading. github-action/src/config.ts points
-  users at https://github.com/usefidel/fidel-action#configuration when their config
+  users at https://github.com/Rulaid/action#configuration when their config
   file is missing, and that link is already baked into runner/dist/runner.js — the
   artifact the App runner executes for every customer PR check. Renaming this
   heading breaks the anchor in an error message customers actually see.
@@ -18,7 +18,7 @@ page, reads your Figma frame, and comments on the pull request with the differen
 colour, spacing, typography, missing elements.
 
 ```yaml
-- uses: usefidel/fidel-action@v3
+- uses: Rulaid/action@v3
 ```
 
 Get started at **[usefidel.com](https://usefidel.com)**.

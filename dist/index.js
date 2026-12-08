@@ -26946,7 +26946,7 @@ var ERROR_CODE_META = {
   },
   INCOMPATIBLE_ACTION_VERSION: {
     retryable: false,
-    userMessage: "This Fidel Action is no longer compatible with the Fidel service. Upgrade to usefidel/fidel-action@v3.",
+    userMessage: "This Fidel Action is no longer compatible with the Fidel service. Upgrade to Rulaid/action@v3.",
     shortLabel: "Upgrade the Action"
   },
   UNKNOWN_ERROR: {
@@ -27054,7 +27054,7 @@ var SUPABASE_URL = "https://ddufcgkwjcdseggjaiil.supabase.co";
 var SUPABASE_ANON_KEY = "sb_publishable_JCHgvBld-swO93653cDH9A_urU0alOo";
 
 // src/pipeline.ts
-var PACKAGE_VERSION = "3.3.0";
+var PACKAGE_VERSION = "3.4.1";
 var DEFAULT_TIMEOUT_MS = 9e4;
 var WARNING_PAYLOAD_BYTES = 2 * 1024 * 1024;
 var LAMBDA_MAX_BODY_BYTES = 6 * 1024 * 1024;
@@ -27206,7 +27206,7 @@ async function runPipelineInternal(figmaSpecs, domElements, pipelineUrl, authTok
     }
     if (response.status === 401) {
       throw new Error(
-        "Pipeline authentication failed.\nIf running locally, your session may have expired \u2014 run `npx usefidel login` to re-authenticate.\nIf running in CI, make sure the repo is linked: run `npx usefidel link` from this repository."
+        "Pipeline authentication failed.\nIf running locally, your session may have expired \u2014 run `npx @rulaid/cli login` to re-authenticate.\nIf running in CI, make sure the repo is linked: run `npx @rulaid/cli link` from this repository."
       );
     }
     if (response.status === 429) {
@@ -27918,7 +27918,7 @@ var REASON_TEXT = {
   theme_anchor_unresolved: "This team has more than one connected repository and none is designated, so no design system could be selected.",
   brand_unresolved: "More than one brand exists and none was requested, so no brand could be selected.",
   design_system_not_configured: "No design system is connected for this repository.",
-  incompatible_action_version: "This Fidel Action is no longer compatible with the Fidel service. Upgrade to usefidel/fidel-action@v3.",
+  incompatible_action_version: "This Fidel Action is no longer compatible with the Fidel service. Upgrade to Rulaid/action@v3.",
   result_read_failed: "The validation result could not be read back.",
   run_not_finalized: "The validation did not reach a final state.",
   bypass_scan_incomplete: "The design-system bypass scan did not cover every changed file.",
@@ -28026,7 +28026,7 @@ function formatComment(results, prior, screenshotUrl, bypass, verdict, designSys
   const failedResults = results.filter((r) => r.status === "failed");
   const lines = [
     FIDEL_COMMENT_MARKER,
-    "## Fidel Design Validation",
+    "## Rulaid Design Validation",
     ""
   ];
   if (verdict) {
@@ -28071,7 +28071,7 @@ function formatComment(results, prior, screenshotUrl, bypass, verdict, designSys
     lines.push("<details>");
     lines.push("<summary>Annotated screenshot</summary>");
     lines.push("");
-    lines.push(`![Fidel annotated screenshot](${screenshotTarget})`);
+    lines.push(`![Rulaid annotated screenshot](${screenshotTarget})`);
     lines.push("");
     lines.push("</details>");
     lines.push("");
@@ -28226,7 +28226,7 @@ function formatIssueSection(title, diffs, prior, collapsed) {
   }
   return lines;
 }
-var NOT_VERIFIED_NOTE = "Fidel couldn't read some text fields, so it didn't check the text below. These aren't counted as issues and don't change the score.";
+var NOT_VERIFIED_NOTE = "Rulaid couldn't read some text fields, so it didn't check the text below. These aren't counted as issues and don't change the score.";
 var NOT_VERIFIED_LINE = "field not read";
 function formatNotVerifiedSection(results) {
   const rows = results.flatMap(
@@ -28586,9 +28586,9 @@ function loadConfig(configPath) {
       `Config file not found: ${resolvedPath}
 
 Create one with:
-  npx usefidel init
+  npx @rulaid/cli init
 
-Or see: https://github.com/usefidel/fidel-action#configuration`
+Or see: https://github.com/Rulaid/action#configuration`
     );
   }
   let parsed;
@@ -28603,7 +28603,7 @@ Or see: https://github.com/usefidel/fidel-action#configuration`
   const { checks, defaults, triggers, designSystemChecks, workspace, projectId } = parsed;
   if (workspace !== void 0 && !isWorkspaceSlug(workspace)) {
     throw new Error(
-      'fidel.config.json "workspace" must be a workspace short name such as "devstaging". Run `npx usefidel init` to set it, or remove the field.'
+      'fidel.config.json "workspace" must be a workspace short name such as "devstaging". Run `npx @rulaid/cli init` to set it, or remove the field.'
     );
   }
   if (projectId !== void 0 && !isProjectId(projectId)) {
@@ -28618,7 +28618,7 @@ Or see: https://github.com/usefidel/fidel-action#configuration`
   const hasDesignSystemChecks = Array.isArray(designSystemChecks) && designSystemChecks.length > 0;
   if (!hasFigmaChecks && !hasDesignSystemChecks) {
     throw new Error(
-      'fidel.config.json has no checks.\n\nIt needs a non-empty "checks" array (Figma frames), a non-empty "designSystemChecks" array (design tokens), or both.\n\nSet it up with:\n  npx usefidel init'
+      'fidel.config.json has no checks.\n\nIt needs a non-empty "checks" array (Figma frames), a non-empty "designSystemChecks" array (design tokens), or both.\n\nSet it up with:\n  npx @rulaid/cli init'
     );
   }
   const validatedChecks = hasFigmaChecks ? checks.map((value, index) => {
@@ -28734,7 +28734,7 @@ var ConfigVariableRefusedError = class extends Error {
   constructor(variables, mode) {
     const refs = variables.map((name) => `$${name}`).join(", ");
     super(
-      mode === "workflow" ? `fidel.config.json references ${refs}, which Fidel will not expand: it looks like a credential (by name or by value). A resolved URL is fetched, stored with the run and linked from the pull-request comment, so it must not carry a secret.` : `fidel.config.json references ${refs}, but environment variables are not available to config strings on the Fidel GitHub App. Use {pr}, {sha} or {branch} instead.`
+      mode === "workflow" ? `fidel.config.json references ${refs}, which Rulaid will not expand: it looks like a credential (by name or by value). A resolved URL is fetched, stored with the run and linked from the pull-request comment, so it must not carry a secret.` : `fidel.config.json references ${refs}, but environment variables are not available to config strings on the Rulaid GitHub App. Use {pr}, {sha} or {branch} instead.`
     );
     this.name = "ConfigVariableRefusedError";
     this.variables = variables;
@@ -28985,7 +28985,7 @@ async function runOneDesignSystemCheck(check, opts) {
           check,
           url,
           startedAt,
-          reconnectUrl ? `Connected environment session expired \u2014 reconnect it here: ${reconnectUrl}` : "Connected environment session expired \u2014 reconnect in Fidel settings."
+          reconnectUrl ? `Connected environment session expired \u2014 reconnect it here: ${reconnectUrl}` : "Connected environment session expired \u2014 reconnect in Rulaid settings."
         );
       }
       if (errorCode === "DESIGN_SYSTEM_BRAND_NOT_RESOLVED") {
@@ -28996,7 +28996,7 @@ async function runOneDesignSystemCheck(check, opts) {
           url,
           startedAt,
           "brand_unresolved",
-          postJson?.reason === "requested_brand_absent" ? `The requested brand has no connected design system${suffix}. Designate the intended brand context in Fidel settings.` : `More than one brand is connected and none was requested${suffix}. Designate the intended brand context in Fidel settings.`
+          postJson?.reason === "requested_brand_absent" ? `The requested brand has no connected design system${suffix}. Designate the intended brand context in Rulaid settings.` : `More than one brand is connected and none was requested${suffix}. Designate the intended brand context in Rulaid settings.`
         );
       }
       if (errorCode === "DESIGN_SYSTEM_CONTEXT_NOT_AVAILABLE") {
@@ -29005,7 +29005,7 @@ async function runOneDesignSystemCheck(check, opts) {
           url,
           startedAt,
           "brand_unresolved",
-          check.brandKey ? `Unknown or archived brand context "${check.brandKey}" for this repo. Designate the intended brand context in Fidel settings.` : "No active design-system context for this repo. Designate one in Fidel settings."
+          check.brandKey ? `Unknown or archived brand context "${check.brandKey}" for this repo. Designate the intended brand context in Rulaid settings.` : "No active design-system context for this repo. Designate one in Rulaid settings."
         );
       }
       if (errorCode === "DESIGN_SYSTEM_NOT_AVAILABLE") {
@@ -29014,7 +29014,7 @@ async function runOneDesignSystemCheck(check, opts) {
           url,
           startedAt,
           "design_system_not_configured",
-          "No parsed design-system theme is connected for this repo. Connect one in Fidel settings."
+          "No parsed design-system theme is connected for this repo. Connect one in Rulaid settings."
         );
       }
       return configurationRequired(
@@ -29022,11 +29022,11 @@ async function runOneDesignSystemCheck(check, opts) {
         url,
         startedAt,
         "design_system_not_configured",
-        "The design system for this repo could not be resolved. Check the connection in Fidel settings."
+        "The design system for this repo could not be resolved. Check the connection in Rulaid settings."
       );
     }
     if (postResp.status === 401) {
-      return notAttempted(check, url, startedAt, "Not authenticated with Fidel \u2014 skipped.");
+      return notAttempted(check, url, startedAt, "Not authenticated with Rulaid \u2014 skipped.");
     }
     if (postResp.status === 400) {
       const message = typeof postJson?.error === "string" ? postJson.error : "Invalid request";
@@ -30336,12 +30336,12 @@ async function requestCiTokens(githubOidcToken) {
     const code = data.code || "";
     if (code === "REPO_NOT_LINKED") {
       throw new Error(
-        `This repo is not linked to Fidel. A team member needs to run \`npx usefidel link\` in this repo.`
+        `This repo is not linked to Rulaid. A team member needs to run \`npx @rulaid/cli link\` in this repo.`
       );
     }
     if (code === "NO_FIGMA_TOKEN") {
       throw new Error(
-        "No Figma account is connected for the user who linked this repo. They need to connect Figma in the Fidel app, then re-run this check."
+        "No Figma account is connected for the user who linked this repo. They need to connect Figma in the Rulaid app, then re-run this check."
       );
     }
     throw new Error(`CI auth failed: ${data.error || resp.statusText}`);
@@ -32759,7 +32759,7 @@ async function run() {
     const figmaAvailable = typeof figmaAccessToken === "string" && figmaAccessToken.length > 0;
     let figmaChecks = config.checks;
     if (figmaChecks.length > 0 && !figmaAvailable) {
-      const message = "No Figma account is connected for the user who linked this repo. Connect Figma in the Fidel app to run the Figma checks.";
+      const message = "No Figma account is connected for the user who linked this repo. Connect Figma in the Rulaid app to run the Figma checks.";
       if (dsChecks.length === 0) throw new Error(message);
       core.warning(`${message} Skipping the Figma checks; running the design-system checks.`);
       figmaChecks = [];
@@ -32920,7 +32920,7 @@ async function run() {
   } catch (error) {
     console.error("[fidel-ci] Fatal error:", error.message || String(error));
     emitReport(reportActionRun({ kind: "fatal" }));
-    core.setFailed("Fidel validation failed. Check the logs for details.");
+    core.setFailed("Rulaid validation failed. Check the logs for details.");
   }
 }
 function emitReport(reported) {
@@ -32975,7 +32975,7 @@ function resolveActionDriftEnforcement(input) {
 }
 async function writeJobSummary(c, ctx) {
   try {
-    const lines = [`### Fidel \u2014 ${summaryHeadline(c)}`, ""];
+    const lines = [`### Rulaid \u2014 ${summaryHeadline(c)}`, ""];
     if (ctx.verdict) lines.push(formatLaneSection(ctx.verdict).trimEnd(), "");
     lines.push(`- Checks run: ${ctx.checks}`);
     if (ctx.failedCount > 0) lines.push(`- Checks that failed to run: ${ctx.failedCount}`);
