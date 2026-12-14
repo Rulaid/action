@@ -37,9 +37,9 @@ function setup() {
   const env = nodePathEnv();
   try {
     require.resolve("playwright", { paths: [ACTION_ROOT] });
-    console.log("[fidel-ci] Playwright already installed, skipping npm install.");
+    console.log("[rulaid-ci] Playwright already installed, skipping npm install.");
   } catch {
-    console.log("[fidel-ci] Installing Playwright...");
+    console.log("[rulaid-ci] Installing Playwright...");
     (0, import_child_process.execSync)("npm install --no-save playwright", {
       cwd: ACTION_ROOT,
       env,
@@ -59,18 +59,18 @@ function setup() {
       timeout: 1e4
     });
     if (result.includes("already installed")) {
-      console.log("[fidel-ci] Chromium already installed, skipping.");
+      console.log("[rulaid-ci] Chromium already installed, skipping.");
       return;
     }
   } catch {
   }
-  console.log("[fidel-ci] Installing Chromium browser...");
+  console.log("[rulaid-ci] Installing Chromium browser...");
   (0, import_child_process.execSync)("npx playwright install chromium --with-deps", {
     cwd: ACTION_ROOT,
     env,
     stdio: "inherit",
     timeout: 3e5
   });
-  console.log("[fidel-ci] Setup complete.");
+  console.log("[rulaid-ci] Setup complete.");
 }
 setup();

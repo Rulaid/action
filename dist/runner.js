@@ -644,7 +644,7 @@ async function figmaFetch(url, init, sleep2 = (ms) => new Promise((resolve) => s
     const retryAfter = Number(response.headers.get("retry-after"));
     const waitMs = Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter * 1e3 : RATE_LIMIT_DEFAULT_WAIT_MS * 2 ** attempt;
     if (waitMs > RATE_LIMIT_MAX_WAIT_MS) return response;
-    console.log(`[fidel-ci] Figma rate limit (429); retry ${attempt + 1}/${RATE_LIMIT_RETRIES} in ${Math.round(waitMs / 1e3)}s`);
+    console.log(`[rulaid-ci] Figma rate limit (429); retry ${attempt + 1}/${RATE_LIMIT_RETRIES} in ${Math.round(waitMs / 1e3)}s`);
     await sleep2(waitMs);
   }
 }
@@ -657,7 +657,7 @@ async function fetchFigmaVariables(fileKey, figmaToken) {
     const headers = figmaAuthHeaders(figmaToken);
     const response = await figmaFetch(endpoint, { headers });
     if (!response.ok) {
-      console.log(`[fidel-ci] Variables API returned ${response.status} \u2014 skipping token resolution`);
+      console.log(`[rulaid-ci] Variables API returned ${response.status} \u2014 skipping token resolution`);
       return null;
     }
     const payload = await response.json();
@@ -674,10 +674,10 @@ async function fetchFigmaVariables(fileKey, figmaToken) {
         valuesByMode: {}
       });
     }
-    console.log(`[fidel-ci] Loaded ${varMap.size} Figma variables from ${Object.keys(collections).length} collections`);
+    console.log(`[rulaid-ci] Loaded ${varMap.size} Figma variables from ${Object.keys(collections).length} collections`);
     return varMap;
   } catch (err) {
-    console.log("[fidel-ci] Variables API fetch failed:", err);
+    console.log("[rulaid-ci] Variables API fetch failed:", err);
     return null;
   }
 }
@@ -732,7 +732,7 @@ async function getFigmaSpecs(fileKey, nodeId, figmaToken) {
 var ERROR_CODE_META = {
   TARGET_AUTH_WALL: {
     retryable: false,
-    userMessage: "This page is behind a login or password. Fidel can't validate protected pages yet - try a public preview URL.",
+    userMessage: "This page is behind a login or password. Rulaid can't validate protected pages yet - try a public preview URL.",
     shortLabel: "Login required"
   },
   TARGET_UNREACHABLE: {
@@ -837,12 +837,12 @@ var ERROR_CODE_META = {
   },
   WIRE_SCHEMA_MISMATCH: {
     retryable: false,
-    userMessage: "The Fidel Action and the Fidel service disagree on the request format. Update the Action.",
+    userMessage: "The Rulaid Action and the Rulaid service disagree on the request format. Update the Action.",
     shortLabel: "Update the Action"
   },
   INCOMPATIBLE_ACTION_VERSION: {
     retryable: false,
-    userMessage: "This Fidel Action is no longer compatible with the Fidel service. Upgrade to Rulaid/action@v3.",
+    userMessage: "This Rulaid Action is no longer compatible with the Rulaid service. Upgrade to Rulaid/action@v3.",
     shortLabel: "Upgrade the Action"
   },
   UNKNOWN_ERROR: {
@@ -884,7 +884,7 @@ function classifyUnstructuredError(message) {
 var PIPELINE_WIRE_VERSION = "fidel.pipeline-wire/1";
 
 // src/pipeline.ts
-var PACKAGE_VERSION = "3.4.1";
+var PACKAGE_VERSION = "3.6.0";
 var DEFAULT_TIMEOUT_MS = 9e4;
 var WARNING_PAYLOAD_BYTES = 2 * 1024 * 1024;
 var LAMBDA_MAX_BODY_BYTES = 6 * 1024 * 1024;
@@ -964,7 +964,7 @@ function classifyFailureBatch(errorCodes) {
 }
 function assertUsableBackend(backend, context) {
   const fail = (why) => {
-    throw new Error(`[fidel-runner] refusing to run: ${context} backend ${why}`);
+    throw new Error(`[rulaid-runner] refusing to run: ${context} backend ${why}`);
   };
   if (!backend.url) fail("URL is empty");
   if (!backend.anonKey) fail("key is empty");
@@ -1015,13 +1015,13 @@ async function runPipelineInternal(figmaSpecs, domElements, pipelineUrl, authTok
     if (axPayload.containerCapture && options.containerCaptureGrant) bodyPayload.containerCaptureGrant = options.containerCaptureGrant;
     let withAxTree = JSON.stringify(bodyPayload);
     if (axPayload.containerCapture && Buffer.byteLength(withAxTree) > CONTAINER_CAPTURE_BODY_BUDGET) {
-      console.log(`[fidel-ci] container_capture_dropped_size bytes=${Buffer.byteLength(withAxTree)}`);
+      console.log(`[rulaid-ci] container_capture_dropped_size bytes=${Buffer.byteLength(withAxTree)}`);
       delete axPayload.containerCapture;
       delete bodyPayload.containerCaptureGrant;
       withAxTree = JSON.stringify(bodyPayload);
     }
     if (Buffer.byteLength(withAxTree) > LAMBDA_MAX_BODY_BYTES) {
-      console.log(`[fidel-ci] axtree_dropped_size bytes=${Buffer.byteLength(withAxTree)}`);
+      console.log(`[rulaid-ci] axtree_dropped_size bytes=${Buffer.byteLength(withAxTree)}`);
       delete bodyPayload.axTree;
       delete bodyPayload.containerCaptureGrant;
       body = JSON.stringify(bodyPayload);
@@ -1034,7 +1034,7 @@ async function runPipelineInternal(figmaSpecs, domElements, pipelineUrl, authTok
   const bodySize = Buffer.byteLength(body);
   if (bodySize > WARNING_PAYLOAD_BYTES) {
     console.log(
-      `[fidel-ci] Warning: payload is ${(bodySize / 1024 / 1024).toFixed(1)}MB; consider narrowing the snapshot scope`
+      `[rulaid-ci] Warning: payload is ${(bodySize / 1024 / 1024).toFixed(1)}MB; consider narrowing the snapshot scope`
     );
   }
   const headers = {
@@ -1057,7 +1057,7 @@ async function runPipelineInternal(figmaSpecs, domElements, pipelineUrl, authTok
   const parsed = safeJsonParse(responseText);
   if (!response.ok) {
     const errorMessage = (extractErrorMessage(parsed) ?? responseText.trim()) || `HTTP ${response.status}`;
-    console.error(`[fidel-ci] Pipeline error (${response.status}):`, errorMessage.slice(0, 500));
+    console.error(`[rulaid-ci] Pipeline error (${response.status}):`, errorMessage.slice(0, 500));
     const errorCode = extractErrorCode(parsed);
     if (errorCode) {
       const meta = ERROR_CODE_META[errorCode];
@@ -1219,13 +1219,13 @@ async function saveRunTo(backend, opts) {
     signal: AbortSignal.timeout(body.screenshotDataUrl ? 3e4 : 15e3)
   });
   if (resp.ok) {
-    console.log(`[fidel-ci] Run saved to Supabase (status: ${isError ? "error" : "complete"})`);
+    console.log(`[rulaid-ci] Run saved to Supabase (status: ${isError ? "error" : "complete"})`);
     const saved = await resp.json().catch(() => null);
     if (typeof saved?.runId !== "string") return null;
     return { runId: saved.runId, webUrl: typeof saved.webUrl === "string" ? saved.webUrl : void 0 };
   } else {
     const respBody = await resp.text().catch(() => "");
-    console.error(`[fidel-ci] Failed to save run (non-fatal): HTTP ${resp.status}`, respBody.slice(0, 200));
+    console.error(`[rulaid-ci] Failed to save run (non-fatal): HTTP ${resp.status}`, respBody.slice(0, 200));
     return null;
   }
 }
@@ -3368,7 +3368,7 @@ async function captureSnapshotWithPage(options) {
     navResponse = await page.goto(url, { waitUntil: waitForLoadState, timeout: 3e4 });
   } catch (err) {
     if (waitForLoadState === "networkidle" && err.message?.includes("Timeout")) {
-      console.log("[fidel-ci] networkidle timed out \u2014 page loaded, continuing with snapshot");
+      console.log("[rulaid-ci] networkidle timed out \u2014 page loaded, continuing with snapshot");
     } else {
       throw err;
     }
@@ -3381,16 +3381,16 @@ async function captureSnapshotWithPage(options) {
   }
   await page.waitForTimeout(waitAfterLoadMs);
   const topY = Number(await scrollToTopForSnapshot(page).catch(() => NaN));
-  if (topY !== 0) console.log(`[fidel-ci] WARNING: window.scrollY is ${Number.isFinite(topY) ? topY : "not a number"} before the snapshot`);
+  if (topY !== 0) console.log(`[rulaid-ci] WARNING: window.scrollY is ${Number.isFinite(topY) ? topY : "not a number"} before the snapshot`);
   let layoutSettle;
   if (captureLayoutSettleOn()) {
     layoutSettle = await settleLayout(page);
-    console.log(`[fidel-ci] Layout settle: ${JSON.stringify(layoutSettle)}`);
+    console.log(`[rulaid-ci] Layout settle: ${JSON.stringify(layoutSettle)}`);
   }
   if (botChallengeCheckOn()) {
     const verdict = detectBotChallenge(await readChallengeSignals(page, navResponse));
     if (verdict.challenged) {
-      console.log(`[fidel-ci] Bot-check page detected (${verdict.matched.join(", ")})`);
+      console.log(`[rulaid-ci] Bot-check page detected (${verdict.matched.join(", ")})`);
       await browser.close().catch(() => {
       });
       throw new Error(BOT_PROTECTION_ERROR);
@@ -3408,9 +3408,9 @@ async function captureSnapshotWithPage(options) {
   let axTree = null;
   try {
     axTree = await extractAXTree(page, { skipScroll: true });
-    console.log(`[fidel-ci] AX tree: ${axTree.semanticNodes.length} semantic nodes, ${axTree.landmarks.length} landmarks, ${axTree.extractionTimeMs}ms`);
+    console.log(`[rulaid-ci] AX tree: ${axTree.semanticNodes.length} semantic nodes, ${axTree.landmarks.length} landmarks, ${axTree.extractionTimeMs}ms`);
   } catch (err) {
-    console.log("[fidel-ci] AX tree extraction skipped:", err.message);
+    console.log("[rulaid-ci] AX tree extraction skipped:", err.message);
   }
   if (axTree && axTree.semanticNodes.length > 0 && containerCaptureLive(options.containerCaptureUntil, Date.now())) {
     try {
@@ -3418,28 +3418,28 @@ async function captureSnapshotWithPage(options) {
       try {
         const { capture, stats } = await captureContainerCapture(cdp, axTree.semanticNodes, { domNodeCount: axTree.domNodeCount });
         if (capture) axTree.containerCapture = capture;
-        console.log(`[fidel-ci] Container capture: ${stats.status}, ${stats.keptNodes} of ${stats.sourceNodes} nodes, ${stats.bytes} bytes, ${stats.elapsedMs}ms`);
+        console.log(`[rulaid-ci] Container capture: ${stats.status}, ${stats.keptNodes} of ${stats.sourceNodes} nodes, ${stats.bytes} bytes, ${stats.elapsedMs}ms`);
       } finally {
         await Promise.race([cdp.detach().catch(() => {
         }), new Promise((resolve) => setTimeout(resolve, 2e3).unref())]);
       }
     } catch {
-      console.log("[fidel-ci] Container capture skipped: no CDP session");
+      console.log("[rulaid-ci] Container capture skipped: no CDP session");
     }
   }
   if (axTree && axTree.semanticNodes.length > 0 && deployedPlatformFontCaptureOn()) {
     try {
       const stats = await capturePlatformFonts(page, axTree.semanticNodes, DEPLOYED_PLATFORM_FONT_LIMITS);
-      console.log(`[fidel-ci] Platform fonts: ${stats.status}, ${stats.withGlyphs} with glyphs, ${stats.failed} failed, ${stats.skipped} skipped, ${stats.elapsedMs}ms`);
+      console.log(`[rulaid-ci] Platform fonts: ${stats.status}, ${stats.withGlyphs} with glyphs, ${stats.failed} failed, ${stats.skipped} skipped, ${stats.elapsedMs}ms`);
     } catch (err) {
-      console.log("[fidel-ci] Platform font capture skipped:", err.message);
+      console.log("[rulaid-ci] Platform font capture skipped:", err.message);
     }
   }
   let fieldPlaceholder;
   if (axTree && axTree.semanticNodes.length > 0 && fieldPlaceholderCaptureOn()) {
     try {
       fieldPlaceholder = await captureFieldPlaceholders(page, axTree.semanticNodes, DEPLOYED_FIELD_PLACEHOLDER_LIMITS);
-      console.log(`[fidel-ci] Field placeholders: ${fieldPlaceholder.status}, ${fieldPlaceholder.read} of ${fieldPlaceholder.fields} read, ${fieldPlaceholder.withPlaceholder} with placeholder, ${fieldPlaceholder.skipped + fieldPlaceholder.unresolved + fieldPlaceholder.failed + fieldPlaceholder.notEligible} unread, ${fieldPlaceholder.elapsedMs}ms`);
+      console.log(`[rulaid-ci] Field placeholders: ${fieldPlaceholder.status}, ${fieldPlaceholder.read} of ${fieldPlaceholder.fields} read, ${fieldPlaceholder.withPlaceholder} with placeholder, ${fieldPlaceholder.skipped + fieldPlaceholder.unresolved + fieldPlaceholder.failed + fieldPlaceholder.notEligible} unread, ${fieldPlaceholder.elapsedMs}ms`);
     } catch (err) {
       const marked = markUnreadFields(axTree.semanticNodes, "error");
       fieldPlaceholder = {
@@ -3458,7 +3458,7 @@ async function captureSnapshotWithPage(options) {
         notEligible: 0,
         elapsedMs: 0
       };
-      console.log("[fidel-ci] Field placeholder capture skipped");
+      console.log("[rulaid-ci] Field placeholder capture skipped");
     }
   }
   try {
@@ -3478,15 +3478,15 @@ async function captureSnapshotWithPage(options) {
           el.naturalState = cap.naturalState;
         }
       }
-      console.log(`[fidel-ci] Captured state evidence for ${countWithStyles} interactive elements`);
+      console.log(`[rulaid-ci] Captured state evidence for ${countWithStyles} interactive elements`);
     }
   } catch (err) {
-    console.log("[fidel-ci] Pseudo-state capture skipped:", err.message);
+    console.log("[rulaid-ci] Pseudo-state capture skipped:", err.message);
   }
   try {
     const scroll = await restoreCaptureScroll(page);
     const moved = Number(scroll.moved);
-    if (moved > 0) console.log(`[fidel-ci] Restored ${Number.isFinite(moved) ? moved : "some"} scroll offset(s) after capture`);
+    if (moved > 0) console.log(`[rulaid-ci] Restored ${Number.isFinite(moved) ? moved : "some"} scroll offset(s) after capture`);
   } catch {
   }
   return { elements: domElements, axTree, page, browser, ...layoutSettle ? { layoutSettle } : {}, ...fieldPlaceholder ? { fieldPlaceholder } : {} };
@@ -3514,7 +3514,7 @@ function isFrameViewportMismatch(frameWidth, viewportWidth) {
 }
 function warnFrameViewportMismatch(frameWidth, viewportWidth) {
   if (!isFrameViewportMismatch(frameWidth, viewportWidth)) return false;
-  console.log(`[fidel-ci] frame_viewport_mismatch frame=${frameWidth} viewport=${viewportWidth}`);
+  console.log(`[rulaid-ci] frame_viewport_mismatch frame=${frameWidth} viewport=${viewportWidth}`);
   return true;
 }
 var TOP_LEVEL_CACHE_TTL_MS = 5 * 60 * 1e3;
@@ -3545,6 +3545,7 @@ Create one with:
 Or see: https://github.com/Rulaid/action#configuration`
     );
   }
+  const name = import_path2.default.basename(resolvedPath);
   let parsed;
   try {
     parsed = JSON.parse(import_fs2.default.readFileSync(resolvedPath, "utf8"));
@@ -3552,27 +3553,32 @@ Or see: https://github.com/Rulaid/action#configuration`
     throw new Error(`Failed to parse ${resolvedPath}: ${error.message}`);
   }
   if (!isRecord(parsed)) {
-    throw new Error("fidel.config.json must be a JSON object");
+    throw new Error(`${name} must be a JSON object`);
   }
   const { checks, defaults, triggers, designSystemChecks, workspace, projectId } = parsed;
   if (workspace !== void 0 && !isWorkspaceSlug(workspace)) {
     throw new Error(
-      'fidel.config.json "workspace" must be a workspace short name such as "devstaging". Run `npx @rulaid/cli init` to set it, or remove the field.'
+      `${name} "workspace" must be a workspace short name such as "devstaging". Run \`npx @rulaid/cli init\` to set it, or remove the field.`
     );
   }
   if (projectId !== void 0 && !isProjectId(projectId)) {
     throw new Error(
-      `fidel.config.json "projectId" must be a project id (a UUID, the last part of the project's URL in the web app), or remove the field.`
+      `${name} "projectId" must be a project id (a UUID, the last part of the project's URL in the web app), or remove the field.`
     );
   }
   if (checks !== void 0 && !Array.isArray(checks)) {
-    throw new Error('fidel.config.json "checks" must be an array');
+    throw new Error(`${name} "checks" must be an array`);
   }
   const hasFigmaChecks = Array.isArray(checks) && checks.length > 0;
   const hasDesignSystemChecks = Array.isArray(designSystemChecks) && designSystemChecks.length > 0;
   if (!hasFigmaChecks && !hasDesignSystemChecks) {
     throw new Error(
-      'fidel.config.json has no checks.\n\nIt needs a non-empty "checks" array (Figma frames), a non-empty "designSystemChecks" array (design tokens), or both.\n\nSet it up with:\n  npx @rulaid/cli init'
+      `${name} has no checks.
+
+It needs a non-empty "checks" array (Figma frames), a non-empty "designSystemChecks" array (design tokens), or both.
+
+Set it up with:
+  npx @rulaid/cli init`
     );
   }
   const validatedChecks = hasFigmaChecks ? checks.map((value, index) => {
@@ -3688,7 +3694,7 @@ var ConfigVariableRefusedError = class extends Error {
   constructor(variables, mode) {
     const refs = variables.map((name) => `$${name}`).join(", ");
     super(
-      mode === "workflow" ? `fidel.config.json references ${refs}, which Rulaid will not expand: it looks like a credential (by name or by value). A resolved URL is fetched, stored with the run and linked from the pull-request comment, so it must not carry a secret.` : `fidel.config.json references ${refs}, but environment variables are not available to config strings on the Rulaid GitHub App. Use {pr}, {sha} or {branch} instead.`
+      mode === "workflow" ? `Your Rulaid config references ${refs}, which Rulaid will not expand: it looks like a credential (by name or by value). A resolved URL is fetched, stored with the run and linked from the pull-request comment, so it must not carry a secret.` : `Your Rulaid config references ${refs}, but environment variables are not available to config strings on the Rulaid GitHub App. Use {pr}, {sha} or {branch} instead.`
     );
     this.name = "ConfigVariableRefusedError";
     this.variables = variables;
@@ -3784,7 +3790,7 @@ function validateDefaults(value, location) {
 }
 function validateTriggers(value, location) {
   if (!isRecord(value)) {
-    console.warn(`[fidel-ci] ${location} is not an object; ignoring`);
+    console.warn(`[rulaid-ci] ${location} is not an object; ignoring`);
     return void 0;
   }
   const { paths } = value;
@@ -3888,10 +3894,10 @@ function getCachedSpecs(fileKey, nodeId, options) {
     const entry = JSON.parse(raw);
     if (entry.fileKey !== fileKey || entry.nodeId !== nodeId) return null;
     if (Date.now() - entry.timestamp > ttl) {
-      console.log(`[fidel-ci] Cache expired for ${fileKey}:${nodeId}`);
+      console.log(`[rulaid-ci] Cache expired for ${fileKey}:${nodeId}`);
       return null;
     }
-    console.log(`[fidel-ci] Cache hit: ${entry.specs.length} specs for ${fileKey}:${nodeId}`);
+    console.log(`[rulaid-ci] Cache hit: ${entry.specs.length} specs for ${fileKey}:${nodeId}`);
     return entry.specs;
   } catch {
     return null;
@@ -3909,9 +3915,9 @@ function setCachedSpecs(fileKey, nodeId, specs, options) {
   try {
     import_fs3.default.mkdirSync(dir, { recursive: true });
     import_fs3.default.writeFileSync(filePath, JSON.stringify(entry), "utf8");
-    console.log(`[fidel-ci] Cached ${specs.length} specs for ${fileKey}:${nodeId}`);
+    console.log(`[rulaid-ci] Cached ${specs.length} specs for ${fileKey}:${nodeId}`);
   } catch (err) {
-    console.error("[fidel-ci] Failed to write cache:", err);
+    console.error("[rulaid-ci] Failed to write cache:", err);
   }
 }
 async function getSpecsWithCache(fileKey, nodeId, figmaToken, fetchFn, options) {
@@ -4172,13 +4178,13 @@ var REASON_TEXT = {
   unverified_token_values: "Some token values could not be compared and reached no verdict.",
   storybook_story_cap: "The Storybook story cap was reached, so some stories were not inspected.",
   token_reference_missing: "A declared token references a variable the page does not define.",
-  token_reference_unresolved: "A declared token references another variable, and Fidel cannot resolve that reference yet.",
-  token_syntax_unsupported: "A declared token uses a value syntax Fidel cannot compare yet.",
+  token_reference_unresolved: "A declared token references another variable, and Rulaid cannot resolve that reference yet.",
+  token_syntax_unsupported: "A declared token uses a value syntax Rulaid cannot compare yet.",
   applicability_unconfirmed: "The design system was matched to this page automatically, so nothing was confirmed as a violation.",
   theme_anchor_unresolved: "This team has more than one connected repository and none is designated, so no design system could be selected.",
   brand_unresolved: "More than one brand exists and none was requested, so no brand could be selected.",
   design_system_not_configured: "No design system is connected for this repository.",
-  incompatible_action_version: "This Fidel Action is no longer compatible with the Fidel service. Upgrade to Rulaid/action@v3.",
+  incompatible_action_version: "This Rulaid Action is no longer compatible with the Rulaid service. Upgrade to Rulaid/action@v3.",
   result_read_failed: "The validation result could not be read back.",
   run_not_finalized: "The validation did not reach a final state.",
   bypass_scan_incomplete: "The design-system bypass scan did not cover every changed file.",
@@ -4629,7 +4635,7 @@ function addCounts(a, b) {
 
 // src/runner-entry.ts
 async function captureSnapshotViaLambda(lambdaUrl, lambdaSecret, options) {
-  console.log(`[fidel-runner] Capturing snapshot via Lambda: ${options.url}`);
+  console.log(`[rulaid-runner] Capturing snapshot via Lambda: ${options.url}`);
   const resp = await fetch(lambdaUrl, {
     method: "POST",
     headers: {
@@ -4659,11 +4665,11 @@ async function captureSnapshotViaLambda(lambdaUrl, lambdaSecret, options) {
   if (!resp.ok || !data.ok) {
     throw new Error(`Snapshot Lambda error (${resp.status}): ${data.error || "Unknown error"}${data.detail ? " \u2014 " + data.detail : ""}`);
   }
-  console.log(`[fidel-runner] Snapshot Lambda returned ${data.domElements.length} elements in ${data.meta?.captureMs}ms`);
+  console.log(`[rulaid-runner] Snapshot Lambda returned ${data.domElements.length} elements in ${data.meta?.captureMs}ms`);
   const axTree = data.axTree ?? null;
   if (axTree) {
     const semanticCount = Array.isArray(axTree.semanticNodes) ? axTree.semanticNodes.length : "?";
-    console.log(`[fidel-runner] Snapshot Lambda AX tree: ${semanticCount} semantic nodes`);
+    console.log(`[rulaid-runner] Snapshot Lambda AX tree: ${semanticCount} semantic nodes`);
   }
   const screenshotDataUrl = typeof data.screenshot === "string" && data.screenshot.length > 0 ? `data:image/jpeg;base64,${data.screenshot}` : null;
   return { domElements: data.domElements, axTree, screenshotDataUrl };
@@ -4712,11 +4718,11 @@ async function runDesignSystemLegIfConfigured(outputFile, templateVariables, hea
   const repository = process.env.REPOSITORY;
   if (!webValidateUrl || !supabaseUrl || !supabaseJwt || !supabaseAnonKey || !repository) {
     console.warn(
-      "[fidel-runner] designSystemChecks configured but required env vars are missing (WEB_VALIDATE_URL/SUPABASE_URL/SUPABASE_JWT/SUPABASE_ANON_KEY/REPOSITORY) \u2014 skipping DS leg"
+      "[rulaid-runner] designSystemChecks configured but required env vars are missing (WEB_VALIDATE_URL/SUPABASE_URL/SUPABASE_JWT/SUPABASE_ANON_KEY/REPOSITORY) \u2014 skipping DS leg"
     );
     return;
   }
-  console.log(`[fidel-runner] Running ${dsChecks.length} design-system check(s)`);
+  console.log(`[rulaid-runner] Running ${dsChecks.length} design-system check(s)`);
   let dsResults;
   try {
     dsResults = await runDesignSystemChecks({
@@ -4735,15 +4741,15 @@ async function runDesignSystemLegIfConfigured(outputFile, templateVariables, hea
       appBaseUrl: process.env.APP_BASE_URL
     });
   } catch (err) {
-    console.warn(`[fidel-runner] design-system leg crashed (non-fatal): ${err.message}`);
+    console.warn(`[rulaid-runner] design-system leg crashed (non-fatal): ${err.message}`);
     return;
   }
   const aggregate = aggregateDsOutcome(dsResults);
   console.log(
-    `[fidel-runner] Design-system leg: ${summaryHeadline(aggregate)} \u2014 ` + dsResults.map((r) => `${r.name}=${r.completeness.state}`).join(" ")
+    `[rulaid-runner] Design-system leg: ${summaryHeadline(aggregate)} \u2014 ` + dsResults.map((r) => `${r.name}=${r.completeness.state}`).join(" ")
   );
   for (const line of describeReasons(aggregate.reasons)) {
-    console.log(`[fidel-runner]   \xB7 ${line}`);
+    console.log(`[rulaid-runner]   \xB7 ${line}`);
   }
   if (outputFile) {
     const dsResultsB64 = Buffer.from(JSON.stringify(dsResults)).toString("base64");
@@ -4785,7 +4791,7 @@ async function main() {
     try {
       legs = JSON.parse(dispatchLegsRaw);
     } catch (err) {
-      console.warn(`[fidel-runner] Failed to parse DISPATCH_LEGS (treating as legacy): ${err.message}`);
+      console.warn(`[rulaid-runner] Failed to parse DISPATCH_LEGS (treating as legacy): ${err.message}`);
     }
   }
   const outputFile = process.env.GITHUB_OUTPUT;
@@ -4793,7 +4799,7 @@ async function main() {
   const dsTemplateVariables = runnerTemplateVariables;
   if (legs?.figma === false) {
     const skipReason = legs.figmaSkipReason ?? "no_design_source";
-    console.log(`[fidel-runner] Figma leg skipped (reason: ${skipReason})`);
+    console.log(`[rulaid-runner] Figma leg skipped (reason: ${skipReason})`);
     await runDesignSystemLegIfConfigured(outputFile, dsTemplateVariables, process.env.HEAD_SHA);
     const skipPayload = {
       status: "completed",
@@ -4811,15 +4817,15 @@ async function main() {
       import_fs4.default.appendFileSync(outputFile, `dispatch_legs=${Buffer.from(JSON.stringify(skipPayload.legs)).toString("base64")}
 `);
     }
-    console.log(`[fidel-runner] Completed (figma skipped): 0 checks run`);
+    console.log(`[rulaid-runner] Completed (figma skipped): 0 checks run`);
     return;
   }
   if (!configJson || !supabaseJwt || !pipelineUrl) {
-    console.error("[fidel-runner] Missing required environment variables");
+    console.error("[rulaid-runner] Missing required environment variables");
     process.exit(1);
   }
   if (!figmaToken) {
-    console.log("[fidel-runner] Figma leg skipped (reason: no_figma_token)");
+    console.log("[rulaid-runner] Figma leg skipped (reason: no_figma_token)");
     await runDesignSystemLegIfConfigured(outputFile, dsTemplateVariables, process.env.HEAD_SHA);
     const skipPayload = {
       status: "completed",
@@ -4837,7 +4843,7 @@ async function main() {
       import_fs4.default.appendFileSync(outputFile, `dispatch_legs=${Buffer.from(JSON.stringify(skipPayload.legs)).toString("base64")}
 `);
     }
-    console.log("[fidel-runner] Completed (figma skipped): 0 checks run");
+    console.log("[rulaid-runner] Completed (figma skipped): 0 checks run");
     return;
   }
   let effectiveConfigJson = configJson;
@@ -4862,10 +4868,10 @@ async function main() {
       (check) => resolveCheck(check, config.defaults, runnerTemplateVariables)
     );
   } catch (err) {
-    console.error(`[fidel-runner] Invalid config: ${err.message}`);
+    console.error(`[rulaid-runner] Invalid config: ${err.message}`);
     process.exit(1);
   }
-  console.log(`[fidel-runner] Running ${resolvedChecks.length} check(s)`);
+  console.log(`[rulaid-runner] Running ${resolvedChecks.length} check(s)`);
   const results = [];
   const repositoryFullName = process.env.REPOSITORY || "";
   const backend = {
@@ -4877,7 +4883,7 @@ async function main() {
   } catch (err) {
     console.error(err.message);
     console.error(
-      "[fidel-runner] SUPABASE_URL and SUPABASE_ANON_KEY must both name the project this dispatch targets. They are resolved together by the workflow's env gate; a missing or malformed pair is a configuration fault, not a check failure."
+      "[rulaid-runner] SUPABASE_URL and SUPABASE_ANON_KEY must both name the project this dispatch targets. They are resolved together by the workflow's env gate; a missing or malformed pair is a configuration fault, not a check failure."
     );
     process.exit(1);
   }
@@ -4912,14 +4918,14 @@ async function main() {
     }
   }
   await runDesignSystemLegIfConfigured(outputFile, dsTemplateVariables, headSha);
-  console.log(`[fidel-runner] Completed: ${successCount} passed, ${failCount} failed`);
+  console.log(`[rulaid-runner] Completed: ${successCount} passed, ${failCount} failed`);
   if (successCount === 0 && failCount > 0) {
     process.exit(1);
   }
 }
 async function runCheck(check, figmaToken, pipelineUrl, supabaseToken, backend, repositoryFullName, headSha) {
   const startedAt = Date.now();
-  console.log(`[fidel-runner] Running check "${check.name}"`);
+  console.log(`[rulaid-runner] Running check "${check.name}"`);
   try {
     const parsedFigmaUrl = parseFigmaUrl(check.figma);
     if (!parsedFigmaUrl) {
@@ -4946,7 +4952,7 @@ async function runCheck(check, figmaToken, pipelineUrl, supabaseToken, backend, 
     let screenshotDataUrl = null;
     if (snapshotLambdaUrl) {
       if (!snapshotLambdaSecret) {
-        console.log("[fidel-runner] Warning: SNAPSHOT_LAMBDA_SECRET is not set \u2014 Lambda may reject unauthenticated requests");
+        console.log("[rulaid-runner] Warning: SNAPSHOT_LAMBDA_SECRET is not set \u2014 Lambda may reject unauthenticated requests");
       }
       const lambdaResult = await captureSnapshotViaLambda(snapshotLambdaUrl, snapshotLambdaSecret, {
         url: check.url,
@@ -4990,7 +4996,7 @@ async function runCheck(check, figmaToken, pipelineUrl, supabaseToken, backend, 
     );
     const elapsedMs = Date.now() - startedAt;
     console.log(
-      `[fidel-runner] "${check.name}" scored ${pipeline.score}/100 with ${pipeline.totalDiffs} issue(s)`
+      `[rulaid-runner] "${check.name}" scored ${pipeline.score}/100 with ${pipeline.totalDiffs} issue(s)`
     );
     saveRunForRunner({
       figmaUrl: check.figma,
@@ -5002,7 +5008,7 @@ async function runCheck(check, figmaToken, pipelineUrl, supabaseToken, backend, 
       projectId: check.projectId,
       screenshotDataUrl
     }).catch((err) => {
-      console.log(`[fidel-runner] Save run failed (non-fatal): ${err.message}`);
+      console.log(`[rulaid-runner] Save run failed (non-fatal): ${err.message}`);
     });
     return {
       name: check.name,
@@ -5019,7 +5025,7 @@ async function runCheck(check, figmaToken, pipelineUrl, supabaseToken, backend, 
   } catch (error) {
     const message = error.message || String(error);
     const elapsedMs = Date.now() - startedAt;
-    console.error(`[fidel-runner] Check "${check.name}" failed: ${message}`);
+    console.error(`[rulaid-runner] Check "${check.name}" failed: ${message}`);
     const errorPayload = deriveErrorPayload(error, message);
     saveRunForRunner({
       figmaUrl: check.figma,
@@ -5032,7 +5038,7 @@ async function runCheck(check, figmaToken, pipelineUrl, supabaseToken, backend, 
       backend,
       projectId: check.projectId
     }).catch((saveErr) => {
-      console.log(`[fidel-runner] Save error run failed (non-fatal): ${saveErr.message}`);
+      console.log(`[rulaid-runner] Save error run failed (non-fatal): ${saveErr.message}`);
     });
     return {
       name: check.name,
@@ -5077,7 +5083,7 @@ async function waitForUrl(url) {
       }
     } catch {
     }
-    console.log(`[fidel-runner] URL not ready (${attempt}/20): ${url}`);
+    console.log(`[rulaid-runner] URL not ready (${attempt}/20): ${url}`);
     await new Promise((resolve) => setTimeout(resolve, delayMs));
     delayMs = Math.min(Math.round(delayMs * 1.5), 3e4);
   }

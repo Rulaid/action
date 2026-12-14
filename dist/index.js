@@ -204,7 +204,7 @@ var require_file_command = __commonJS({
     exports2.issueFileCommand = issueFileCommand;
     exports2.prepareKeyValueMessage = prepareKeyValueMessage;
     var crypto3 = __importStar(require("crypto"));
-    var fs4 = __importStar(require("fs"));
+    var fs5 = __importStar(require("fs"));
     var os = __importStar(require("os"));
     var utils_1 = require_utils();
     function issueFileCommand(command, message) {
@@ -212,10 +212,10 @@ var require_file_command = __commonJS({
       if (!filePath) {
         throw new Error(`Unable to find environment variable for file command ${command}`);
       }
-      if (!fs4.existsSync(filePath)) {
+      if (!fs5.existsSync(filePath)) {
         throw new Error(`Missing file at path: ${filePath}`);
       }
-      fs4.appendFileSync(filePath, `${(0, utils_1.toCommandValue)(message)}${os.EOL}`, {
+      fs5.appendFileSync(filePath, `${(0, utils_1.toCommandValue)(message)}${os.EOL}`, {
         encoding: "utf8"
       });
     }
@@ -1353,14 +1353,14 @@ var require_util = __commonJS({
         }
         const port = url.port != null ? url.port : url.protocol === "https:" ? 443 : 80;
         let origin = url.origin != null ? url.origin : `${url.protocol || ""}//${url.hostname || ""}:${port}`;
-        let path5 = url.path != null ? url.path : `${url.pathname || ""}${url.search || ""}`;
+        let path6 = url.path != null ? url.path : `${url.pathname || ""}${url.search || ""}`;
         if (origin[origin.length - 1] === "/") {
           origin = origin.slice(0, origin.length - 1);
         }
-        if (path5 && path5[0] !== "/") {
-          path5 = `/${path5}`;
+        if (path6 && path6[0] !== "/") {
+          path6 = `/${path6}`;
         }
-        return new URL(`${origin}${path5}`);
+        return new URL(`${origin}${path6}`);
       }
       if (!isHttpOrHttpsPrefixed(url.origin || url.protocol)) {
         throw new InvalidArgumentError("Invalid URL protocol: the URL must start with `http:` or `https:`.");
@@ -1811,39 +1811,39 @@ var require_diagnostics = __commonJS({
       });
       diagnosticsChannel.channel("undici:client:sendHeaders").subscribe((evt) => {
         const {
-          request: { method, path: path5, origin }
+          request: { method, path: path6, origin }
         } = evt;
-        debuglog("sending request to %s %s/%s", method, origin, path5);
+        debuglog("sending request to %s %s/%s", method, origin, path6);
       });
       diagnosticsChannel.channel("undici:request:headers").subscribe((evt) => {
         const {
-          request: { method, path: path5, origin },
+          request: { method, path: path6, origin },
           response: { statusCode }
         } = evt;
         debuglog(
           "received response to %s %s/%s - HTTP %d",
           method,
           origin,
-          path5,
+          path6,
           statusCode
         );
       });
       diagnosticsChannel.channel("undici:request:trailers").subscribe((evt) => {
         const {
-          request: { method, path: path5, origin }
+          request: { method, path: path6, origin }
         } = evt;
-        debuglog("trailers received from %s %s/%s", method, origin, path5);
+        debuglog("trailers received from %s %s/%s", method, origin, path6);
       });
       diagnosticsChannel.channel("undici:request:error").subscribe((evt) => {
         const {
-          request: { method, path: path5, origin },
+          request: { method, path: path6, origin },
           error
         } = evt;
         debuglog(
           "request to %s %s/%s errored - %s",
           method,
           origin,
-          path5,
+          path6,
           error.message
         );
       });
@@ -1892,9 +1892,9 @@ var require_diagnostics = __commonJS({
         });
         diagnosticsChannel.channel("undici:client:sendHeaders").subscribe((evt) => {
           const {
-            request: { method, path: path5, origin }
+            request: { method, path: path6, origin }
           } = evt;
-          debuglog("sending request to %s %s/%s", method, origin, path5);
+          debuglog("sending request to %s %s/%s", method, origin, path6);
         });
       }
       diagnosticsChannel.channel("undici:websocket:open").subscribe((evt) => {
@@ -1957,7 +1957,7 @@ var require_request = __commonJS({
     var kHandler = Symbol("handler");
     var Request = class {
       constructor(origin, {
-        path: path5,
+        path: path6,
         method,
         body,
         headers,
@@ -1972,11 +1972,11 @@ var require_request = __commonJS({
         expectContinue,
         servername
       }, handler2) {
-        if (typeof path5 !== "string") {
+        if (typeof path6 !== "string") {
           throw new InvalidArgumentError("path must be a string");
-        } else if (path5[0] !== "/" && !(path5.startsWith("http://") || path5.startsWith("https://")) && method !== "CONNECT") {
+        } else if (path6[0] !== "/" && !(path6.startsWith("http://") || path6.startsWith("https://")) && method !== "CONNECT") {
           throw new InvalidArgumentError("path must be an absolute URL or start with a slash");
-        } else if (invalidPathRegex.test(path5)) {
+        } else if (invalidPathRegex.test(path6)) {
           throw new InvalidArgumentError("invalid request path");
         }
         if (typeof method !== "string") {
@@ -2042,7 +2042,7 @@ var require_request = __commonJS({
         this.completed = false;
         this.aborted = false;
         this.upgrade = upgrade || null;
-        this.path = query ? buildURL(path5, query) : path5;
+        this.path = query ? buildURL(path6, query) : path6;
         this.origin = origin;
         this.idempotent = idempotent == null ? method === "HEAD" || method === "GET" : idempotent;
         this.blocking = blocking == null ? false : blocking;
@@ -6735,7 +6735,7 @@ var require_client_h1 = __commonJS({
       return method !== "GET" && method !== "HEAD" && method !== "OPTIONS" && method !== "TRACE" && method !== "CONNECT";
     }
     function writeH1(client, request2) {
-      const { method, path: path5, host, upgrade, blocking, reset } = request2;
+      const { method, path: path6, host, upgrade, blocking, reset } = request2;
       let { body, headers, contentLength } = request2;
       const expectsPayload = method === "PUT" || method === "POST" || method === "PATCH" || method === "QUERY" || method === "PROPFIND" || method === "PROPPATCH";
       if (util.isFormDataLike(body)) {
@@ -6816,7 +6816,7 @@ var require_client_h1 = __commonJS({
       if (blocking) {
         socket[kBlocking] = true;
       }
-      let header = `${method} ${path5} HTTP/1.1\r
+      let header = `${method} ${path6} HTTP/1.1\r
 `;
       if (typeof host === "string") {
         header += `host: ${host}\r
@@ -7345,7 +7345,7 @@ var require_client_h2 = __commonJS({
     }
     function writeH2(client, request2) {
       const session = client[kHTTP2Session];
-      const { method, path: path5, host, upgrade, expectContinue, signal, headers: reqHeaders } = request2;
+      const { method, path: path6, host, upgrade, expectContinue, signal, headers: reqHeaders } = request2;
       let { body } = request2;
       if (upgrade) {
         util.errorRequest(client, request2, new Error("Upgrade not supported for H2"));
@@ -7442,7 +7442,7 @@ var require_client_h2 = __commonJS({
         });
         return true;
       }
-      headers[HTTP2_HEADER_PATH] = path5;
+      headers[HTTP2_HEADER_PATH] = path6;
       headers[HTTP2_HEADER_SCHEME] = "https";
       const expectsPayload = method === "PUT" || method === "POST" || method === "PATCH";
       if (body && typeof body.read === "function") {
@@ -7795,9 +7795,9 @@ var require_redirect_handler = __commonJS({
           return this.handler.onHeaders(statusCode, headers, resume, statusText);
         }
         const { origin, pathname, search } = util.parseURL(new URL(this.location, this.opts.origin && new URL(this.opts.path, this.opts.origin)));
-        const path5 = search ? `${pathname}${search}` : pathname;
+        const path6 = search ? `${pathname}${search}` : pathname;
         this.opts.headers = cleanRequestHeaders(this.opts.headers, statusCode === 303, this.opts.origin !== origin);
-        this.opts.path = path5;
+        this.opts.path = path6;
         this.opts.origin = origin;
         this.opts.maxRedirections = 0;
         this.opts.query = null;
@@ -9036,10 +9036,10 @@ var require_proxy_agent = __commonJS({
         };
         const {
           origin,
-          path: path5 = "/",
+          path: path6 = "/",
           headers = {}
         } = opts;
-        opts.path = origin + path5;
+        opts.path = origin + path6;
         if (!("host" in headers) && !("Host" in headers)) {
           const { host } = new URL2(origin);
           headers.host = host;
@@ -11011,20 +11011,20 @@ var require_mock_utils = __commonJS({
       }
       return true;
     }
-    function safeUrl(path5) {
-      if (typeof path5 !== "string") {
-        return path5;
+    function safeUrl(path6) {
+      if (typeof path6 !== "string") {
+        return path6;
       }
-      const pathSegments = path5.split("?");
+      const pathSegments = path6.split("?");
       if (pathSegments.length !== 2) {
-        return path5;
+        return path6;
       }
       const qp = new URLSearchParams(pathSegments.pop());
       qp.sort();
       return [...pathSegments, qp.toString()].join("?");
     }
-    function matchKey(mockDispatch2, { path: path5, method, body, headers }) {
-      const pathMatch = matchValue(mockDispatch2.path, path5);
+    function matchKey(mockDispatch2, { path: path6, method, body, headers }) {
+      const pathMatch = matchValue(mockDispatch2.path, path6);
       const methodMatch = matchValue(mockDispatch2.method, method);
       const bodyMatch = typeof mockDispatch2.body !== "undefined" ? matchValue(mockDispatch2.body, body) : true;
       const headersMatch = matchHeaders(mockDispatch2, headers);
@@ -11046,7 +11046,7 @@ var require_mock_utils = __commonJS({
     function getMockDispatch(mockDispatches, key) {
       const basePath = key.query ? buildURL(key.path, key.query) : key.path;
       const resolvedPath = typeof basePath === "string" ? safeUrl(basePath) : basePath;
-      let matchedMockDispatches = mockDispatches.filter(({ consumed }) => !consumed).filter(({ path: path5 }) => matchValue(safeUrl(path5), resolvedPath));
+      let matchedMockDispatches = mockDispatches.filter(({ consumed }) => !consumed).filter(({ path: path6 }) => matchValue(safeUrl(path6), resolvedPath));
       if (matchedMockDispatches.length === 0) {
         throw new MockNotMatchedError(`Mock dispatch not matched for path '${resolvedPath}'`);
       }
@@ -11084,9 +11084,9 @@ var require_mock_utils = __commonJS({
       }
     }
     function buildKey(opts) {
-      const { path: path5, method, body, headers, query } = opts;
+      const { path: path6, method, body, headers, query } = opts;
       return {
-        path: path5,
+        path: path6,
         method,
         body,
         headers,
@@ -11549,10 +11549,10 @@ var require_pending_interceptors_formatter = __commonJS({
       }
       format(pendingInterceptors) {
         const withPrettyHeaders = pendingInterceptors.map(
-          ({ method, path: path5, data: { statusCode }, persist, times, timesInvoked, origin }) => ({
+          ({ method, path: path6, data: { statusCode }, persist, times, timesInvoked, origin }) => ({
             Method: method,
             Origin: origin,
-            Path: path5,
+            Path: path6,
             "Status code": statusCode,
             Persistent: persist ? PERSISTENT : NOT_PERSISTENT,
             Invocations: timesInvoked,
@@ -16431,9 +16431,9 @@ var require_util6 = __commonJS({
         }
       }
     }
-    function validateCookiePath(path5) {
-      for (let i = 0; i < path5.length; ++i) {
-        const code = path5.charCodeAt(i);
+    function validateCookiePath(path6) {
+      for (let i = 0; i < path6.length; ++i) {
+        const code = path6.charCodeAt(i);
         if (code < 32 || // exclude CTLs (0-31)
         code > 126 || // exclude DEL and non-ascii
         code === 59) {
@@ -19353,11 +19353,11 @@ var require_undici = __commonJS({
           if (typeof opts.path !== "string") {
             throw new InvalidArgumentError("invalid opts.path");
           }
-          let path5 = opts.path;
+          let path6 = opts.path;
           if (!opts.path.startsWith("/")) {
-            path5 = `/${path5}`;
+            path6 = `/${path6}`;
           }
-          url = new URL(util.parseOrigin(url).origin + path5);
+          url = new URL(util.parseOrigin(url).origin + path6);
         } else {
           if (!opts) {
             opts = typeof url === "object" ? url : {};
@@ -20660,7 +20660,7 @@ var require_path_utils = __commonJS({
     exports2.toPosixPath = toPosixPath;
     exports2.toWin32Path = toWin32Path;
     exports2.toPlatformPath = toPlatformPath;
-    var path5 = __importStar(require("path"));
+    var path6 = __importStar(require("path"));
     function toPosixPath(pth) {
       return pth.replace(/[\\]/g, "/");
     }
@@ -20668,7 +20668,7 @@ var require_path_utils = __commonJS({
       return pth.replace(/[/]/g, "\\");
     }
     function toPlatformPath(pth) {
-      return pth.replace(/[/\\]/g, path5.sep);
+      return pth.replace(/[/\\]/g, path6.sep);
     }
   }
 });
@@ -20750,13 +20750,13 @@ var require_io_util = __commonJS({
     exports2.isRooted = isRooted;
     exports2.tryGetExecutablePath = tryGetExecutablePath;
     exports2.getCmdPath = getCmdPath;
-    var fs4 = __importStar(require("fs"));
-    var path5 = __importStar(require("path"));
-    _a = fs4.promises, exports2.chmod = _a.chmod, exports2.copyFile = _a.copyFile, exports2.lstat = _a.lstat, exports2.mkdir = _a.mkdir, exports2.open = _a.open, exports2.readdir = _a.readdir, exports2.rename = _a.rename, exports2.rm = _a.rm, exports2.rmdir = _a.rmdir, exports2.stat = _a.stat, exports2.symlink = _a.symlink, exports2.unlink = _a.unlink;
+    var fs5 = __importStar(require("fs"));
+    var path6 = __importStar(require("path"));
+    _a = fs5.promises, exports2.chmod = _a.chmod, exports2.copyFile = _a.copyFile, exports2.lstat = _a.lstat, exports2.mkdir = _a.mkdir, exports2.open = _a.open, exports2.readdir = _a.readdir, exports2.rename = _a.rename, exports2.rm = _a.rm, exports2.rmdir = _a.rmdir, exports2.stat = _a.stat, exports2.symlink = _a.symlink, exports2.unlink = _a.unlink;
     exports2.IS_WINDOWS = process.platform === "win32";
     function readlink(fsPath) {
       return __awaiter(this, void 0, void 0, function* () {
-        const result = yield fs4.promises.readlink(fsPath);
+        const result = yield fs5.promises.readlink(fsPath);
         if (exports2.IS_WINDOWS && !result.endsWith("\\")) {
           return `${result}\\`;
         }
@@ -20764,7 +20764,7 @@ var require_io_util = __commonJS({
       });
     }
     exports2.UV_FS_O_EXLOCK = 268435456;
-    exports2.READONLY = fs4.constants.O_RDONLY;
+    exports2.READONLY = fs5.constants.O_RDONLY;
     function exists(fsPath) {
       return __awaiter(this, void 0, void 0, function* () {
         try {
@@ -20806,7 +20806,7 @@ var require_io_util = __commonJS({
         }
         if (stats && stats.isFile()) {
           if (exports2.IS_WINDOWS) {
-            const upperExt = path5.extname(filePath).toUpperCase();
+            const upperExt = path6.extname(filePath).toUpperCase();
             if (extensions.some((validExt) => validExt.toUpperCase() === upperExt)) {
               return filePath;
             }
@@ -20830,11 +20830,11 @@ var require_io_util = __commonJS({
           if (stats && stats.isFile()) {
             if (exports2.IS_WINDOWS) {
               try {
-                const directory = path5.dirname(filePath);
-                const upperName = path5.basename(filePath).toUpperCase();
+                const directory = path6.dirname(filePath);
+                const upperName = path6.basename(filePath).toUpperCase();
                 for (const actualName of yield (0, exports2.readdir)(directory)) {
                   if (upperName === actualName.toUpperCase()) {
-                    filePath = path5.join(directory, actualName);
+                    filePath = path6.join(directory, actualName);
                     break;
                   }
                 }
@@ -20946,7 +20946,7 @@ var require_io = __commonJS({
     exports2.which = which;
     exports2.findInPath = findInPath;
     var assert_1 = require("assert");
-    var path5 = __importStar(require("path"));
+    var path6 = __importStar(require("path"));
     var ioUtil = __importStar(require_io_util());
     function cp(source_1, dest_1) {
       return __awaiter(this, arguments, void 0, function* (source, dest, options = {}) {
@@ -20955,7 +20955,7 @@ var require_io = __commonJS({
         if (destStat && destStat.isFile() && !force) {
           return;
         }
-        const newDest = destStat && destStat.isDirectory() && copySourceDirectory ? path5.join(dest, path5.basename(source)) : dest;
+        const newDest = destStat && destStat.isDirectory() && copySourceDirectory ? path6.join(dest, path6.basename(source)) : dest;
         if (!(yield ioUtil.exists(source))) {
           throw new Error(`no such file or directory: ${source}`);
         }
@@ -20967,7 +20967,7 @@ var require_io = __commonJS({
             yield cpDirRecursive(source, newDest, 0, force);
           }
         } else {
-          if (path5.relative(source, newDest) === "") {
+          if (path6.relative(source, newDest) === "") {
             throw new Error(`'${newDest}' and '${source}' are the same file`);
           }
           yield copyFile(source, newDest, force);
@@ -20979,7 +20979,7 @@ var require_io = __commonJS({
         if (yield ioUtil.exists(dest)) {
           let destExists = true;
           if (yield ioUtil.isDirectory(dest)) {
-            dest = path5.join(dest, path5.basename(source));
+            dest = path6.join(dest, path6.basename(source));
             destExists = yield ioUtil.exists(dest);
           }
           if (destExists) {
@@ -20990,7 +20990,7 @@ var require_io = __commonJS({
             }
           }
         }
-        yield mkdirP(path5.dirname(dest));
+        yield mkdirP(path6.dirname(dest));
         yield ioUtil.rename(source, dest);
       });
     }
@@ -21049,7 +21049,7 @@ var require_io = __commonJS({
         }
         const extensions = [];
         if (ioUtil.IS_WINDOWS && process.env["PATHEXT"]) {
-          for (const extension of process.env["PATHEXT"].split(path5.delimiter)) {
+          for (const extension of process.env["PATHEXT"].split(path6.delimiter)) {
             if (extension) {
               extensions.push(extension);
             }
@@ -21062,12 +21062,12 @@ var require_io = __commonJS({
           }
           return [];
         }
-        if (tool.includes(path5.sep)) {
+        if (tool.includes(path6.sep)) {
           return [];
         }
         const directories = [];
         if (process.env.PATH) {
-          for (const p of process.env.PATH.split(path5.delimiter)) {
+          for (const p of process.env.PATH.split(path6.delimiter)) {
             if (p) {
               directories.push(p);
             }
@@ -21075,7 +21075,7 @@ var require_io = __commonJS({
         }
         const matches = [];
         for (const directory of directories) {
-          const filePath = yield ioUtil.tryGetExecutablePath(path5.join(directory, tool), extensions);
+          const filePath = yield ioUtil.tryGetExecutablePath(path6.join(directory, tool), extensions);
           if (filePath) {
             matches.push(filePath);
           }
@@ -21205,7 +21205,7 @@ var require_toolrunner = __commonJS({
     var os = __importStar(require("os"));
     var events = __importStar(require("events"));
     var child = __importStar(require("child_process"));
-    var path5 = __importStar(require("path"));
+    var path6 = __importStar(require("path"));
     var io = __importStar(require_io());
     var ioUtil = __importStar(require_io_util());
     var timers_1 = require("timers");
@@ -21420,7 +21420,7 @@ var require_toolrunner = __commonJS({
       exec() {
         return __awaiter(this, void 0, void 0, function* () {
           if (!ioUtil.isRooted(this.toolPath) && (this.toolPath.includes("/") || IS_WINDOWS && this.toolPath.includes("\\"))) {
-            this.toolPath = path5.resolve(process.cwd(), this.options.cwd || process.cwd(), this.toolPath);
+            this.toolPath = path6.resolve(process.cwd(), this.options.cwd || process.cwd(), this.toolPath);
           }
           this.toolPath = yield io.which(this.toolPath, true);
           return new Promise((resolve, reject) => __awaiter(this, void 0, void 0, function* () {
@@ -21973,7 +21973,7 @@ var require_core = __commonJS({
     var file_command_1 = require_file_command();
     var utils_1 = require_utils();
     var os = __importStar(require("os"));
-    var path5 = __importStar(require("path"));
+    var path6 = __importStar(require("path"));
     var oidc_utils_1 = require_oidc_utils();
     var ExitCode;
     (function(ExitCode2) {
@@ -21999,7 +21999,7 @@ var require_core = __commonJS({
       } else {
         (0, command_1.issueCommand)("add-path", {}, inputPath);
       }
-      process.env["PATH"] = `${inputPath}${path5.delimiter}${process.env["PATH"]}`;
+      process.env["PATH"] = `${inputPath}${path6.delimiter}${process.env["PATH"]}`;
     }
     function getInput2(name, options) {
       const val = process.env[`INPUT_${name.replace(/ /g, "_").toUpperCase()}`] || "";
@@ -22136,8 +22136,8 @@ var require_context = __commonJS({
           if ((0, fs_1.existsSync)(process.env.GITHUB_EVENT_PATH)) {
             this.payload = JSON.parse((0, fs_1.readFileSync)(process.env.GITHUB_EVENT_PATH, { encoding: "utf8" }));
           } else {
-            const path5 = process.env.GITHUB_EVENT_PATH;
-            process.stdout.write(`GITHUB_EVENT_PATH ${path5} does not exist${os_1.EOL}`);
+            const path6 = process.env.GITHUB_EVENT_PATH;
+            process.stdout.write(`GITHUB_EVENT_PATH ${path6} does not exist${os_1.EOL}`);
           }
         }
         this.eventName = process.env.GITHUB_EVENT_NAME;
@@ -26830,13 +26830,14 @@ __export(main_exports, {
   resolveActionDriftEnforcement: () => resolveActionDriftEnforcement
 });
 module.exports = __toCommonJS(main_exports);
+var path5 = __toESM(require("path"));
 var import_child_process = require("child_process");
 
 // src/run-errors.ts
 var ERROR_CODE_META = {
   TARGET_AUTH_WALL: {
     retryable: false,
-    userMessage: "This page is behind a login or password. Fidel can't validate protected pages yet - try a public preview URL.",
+    userMessage: "This page is behind a login or password. Rulaid can't validate protected pages yet - try a public preview URL.",
     shortLabel: "Login required"
   },
   TARGET_UNREACHABLE: {
@@ -26941,12 +26942,12 @@ var ERROR_CODE_META = {
   },
   WIRE_SCHEMA_MISMATCH: {
     retryable: false,
-    userMessage: "The Fidel Action and the Fidel service disagree on the request format. Update the Action.",
+    userMessage: "The Rulaid Action and the Rulaid service disagree on the request format. Update the Action.",
     shortLabel: "Update the Action"
   },
   INCOMPATIBLE_ACTION_VERSION: {
     retryable: false,
-    userMessage: "This Fidel Action is no longer compatible with the Fidel service. Upgrade to Rulaid/action@v3.",
+    userMessage: "This Rulaid Action is no longer compatible with the Rulaid service. Upgrade to Rulaid/action@v3.",
     shortLabel: "Upgrade the Action"
   },
   UNKNOWN_ERROR: {
@@ -27009,10 +27010,10 @@ function getCachedSpecs(fileKey, nodeId, options) {
     const entry = JSON.parse(raw);
     if (entry.fileKey !== fileKey || entry.nodeId !== nodeId) return null;
     if (Date.now() - entry.timestamp > ttl) {
-      console.log(`[fidel-ci] Cache expired for ${fileKey}:${nodeId}`);
+      console.log(`[rulaid-ci] Cache expired for ${fileKey}:${nodeId}`);
       return null;
     }
-    console.log(`[fidel-ci] Cache hit: ${entry.specs.length} specs for ${fileKey}:${nodeId}`);
+    console.log(`[rulaid-ci] Cache hit: ${entry.specs.length} specs for ${fileKey}:${nodeId}`);
     return entry.specs;
   } catch {
     return null;
@@ -27030,9 +27031,9 @@ function setCachedSpecs(fileKey, nodeId, specs, options) {
   try {
     import_fs.default.mkdirSync(dir, { recursive: true });
     import_fs.default.writeFileSync(filePath, JSON.stringify(entry), "utf8");
-    console.log(`[fidel-ci] Cached ${specs.length} specs for ${fileKey}:${nodeId}`);
+    console.log(`[rulaid-ci] Cached ${specs.length} specs for ${fileKey}:${nodeId}`);
   } catch (err) {
-    console.error("[fidel-ci] Failed to write cache:", err);
+    console.error("[rulaid-ci] Failed to write cache:", err);
   }
 }
 async function getSpecsWithCache(fileKey, nodeId, figmaToken, fetchFn, options) {
@@ -27046,6 +27047,25 @@ async function getSpecsWithCache(fileKey, nodeId, figmaToken, fetchFn, options) 
 // src/comment.ts
 var github = __toESM(require_github());
 
+// src/customer-names.ts
+var fs2 = __toESM(require("fs"));
+var path2 = __toESM(require("path"));
+function customerEnv(name) {
+  return process.env[`RULAID_${name}`] || process.env[`FIDEL_${name}`] || void 0;
+}
+function inUse(current, legacy) {
+  return !fs2.existsSync(current) && fs2.existsSync(legacy) ? legacy : current;
+}
+var RULAID_CONFIG_FILE = "rulaid.config.json";
+var FIDEL_CONFIG_FILE = "fidel.config.json";
+function repoConfigFile(dir) {
+  return path2.basename(inUse(path2.join(dir, RULAID_CONFIG_FILE), path2.join(dir, FIDEL_CONFIG_FILE)));
+}
+function ignoredConfigNote(dir) {
+  const both = [RULAID_CONFIG_FILE, FIDEL_CONFIG_FILE].every((file) => fs2.existsSync(path2.join(dir, file)));
+  return both ? `Using ${RULAID_CONFIG_FILE}. ${FIDEL_CONFIG_FILE} is ignored.` : null;
+}
+
 // node_modules/@usefidel/contracts/dist/pipeline-wire-version.js
 var PIPELINE_WIRE_VERSION = "fidel.pipeline-wire/1";
 
@@ -27054,7 +27074,7 @@ var SUPABASE_URL = "https://ddufcgkwjcdseggjaiil.supabase.co";
 var SUPABASE_ANON_KEY = "sb_publishable_JCHgvBld-swO93653cDH9A_urU0alOo";
 
 // src/pipeline.ts
-var PACKAGE_VERSION = "3.4.1";
+var PACKAGE_VERSION = "3.6.0";
 var DEFAULT_TIMEOUT_MS = 9e4;
 var WARNING_PAYLOAD_BYTES = 2 * 1024 * 1024;
 var LAMBDA_MAX_BODY_BYTES = 6 * 1024 * 1024;
@@ -27143,13 +27163,13 @@ async function runPipelineInternal(figmaSpecs, domElements, pipelineUrl, authTok
     if (axPayload.containerCapture && options.containerCaptureGrant) bodyPayload.containerCaptureGrant = options.containerCaptureGrant;
     let withAxTree = JSON.stringify(bodyPayload);
     if (axPayload.containerCapture && Buffer.byteLength(withAxTree) > CONTAINER_CAPTURE_BODY_BUDGET) {
-      console.log(`[fidel-ci] container_capture_dropped_size bytes=${Buffer.byteLength(withAxTree)}`);
+      console.log(`[rulaid-ci] container_capture_dropped_size bytes=${Buffer.byteLength(withAxTree)}`);
       delete axPayload.containerCapture;
       delete bodyPayload.containerCaptureGrant;
       withAxTree = JSON.stringify(bodyPayload);
     }
     if (Buffer.byteLength(withAxTree) > LAMBDA_MAX_BODY_BYTES) {
-      console.log(`[fidel-ci] axtree_dropped_size bytes=${Buffer.byteLength(withAxTree)}`);
+      console.log(`[rulaid-ci] axtree_dropped_size bytes=${Buffer.byteLength(withAxTree)}`);
       delete bodyPayload.axTree;
       delete bodyPayload.containerCaptureGrant;
       body = JSON.stringify(bodyPayload);
@@ -27162,7 +27182,7 @@ async function runPipelineInternal(figmaSpecs, domElements, pipelineUrl, authTok
   const bodySize = Buffer.byteLength(body);
   if (bodySize > WARNING_PAYLOAD_BYTES) {
     console.log(
-      `[fidel-ci] Warning: payload is ${(bodySize / 1024 / 1024).toFixed(1)}MB; consider narrowing the snapshot scope`
+      `[rulaid-ci] Warning: payload is ${(bodySize / 1024 / 1024).toFixed(1)}MB; consider narrowing the snapshot scope`
     );
   }
   const headers = {
@@ -27185,7 +27205,7 @@ async function runPipelineInternal(figmaSpecs, domElements, pipelineUrl, authTok
   const parsed = safeJsonParse(responseText);
   if (!response.ok) {
     const errorMessage = (extractErrorMessage(parsed) ?? responseText.trim()) || `HTTP ${response.status}`;
-    console.error(`[fidel-ci] Pipeline error (${response.status}):`, errorMessage.slice(0, 500));
+    console.error(`[rulaid-ci] Pipeline error (${response.status}):`, errorMessage.slice(0, 500));
     const errorCode = extractErrorCode(parsed);
     if (errorCode) {
       const meta = ERROR_CODE_META[errorCode];
@@ -27346,13 +27366,13 @@ async function saveRunTo(backend, opts) {
     signal: AbortSignal.timeout(body.screenshotDataUrl ? 3e4 : 15e3)
   });
   if (resp.ok) {
-    console.log(`[fidel-ci] Run saved to Supabase (status: ${isError ? "error" : "complete"})`);
+    console.log(`[rulaid-ci] Run saved to Supabase (status: ${isError ? "error" : "complete"})`);
     const saved = await resp.json().catch(() => null);
     if (typeof saved?.runId !== "string") return null;
     return { runId: saved.runId, webUrl: typeof saved.webUrl === "string" ? saved.webUrl : void 0 };
   } else {
     const respBody = await resp.text().catch(() => "");
-    console.error(`[fidel-ci] Failed to save run (non-fatal): HTTP ${resp.status}`, respBody.slice(0, 200));
+    console.error(`[rulaid-ci] Failed to save run (non-fatal): HTTP ${resp.status}`, respBody.slice(0, 200));
     return null;
   }
 }
@@ -27703,7 +27723,7 @@ function parseReadinessCategory(raw) {
 var NEUTRAL_COPY = {
   violations_enforcement_off: "Violations found. Enforcement is off. Merge allowed.",
   not_verified: "Not verified. Merge allowed.",
-  system_failure: "Fidel could not complete verification. Merge allowed."
+  system_failure: "Rulaid could not complete verification. Merge allowed."
 };
 function conclusionFor(c, enforcement) {
   const confirmed = confirmedViolationCount(c);
@@ -27912,13 +27932,13 @@ var REASON_TEXT = {
   unverified_token_values: "Some token values could not be compared and reached no verdict.",
   storybook_story_cap: "The Storybook story cap was reached, so some stories were not inspected.",
   token_reference_missing: "A declared token references a variable the page does not define.",
-  token_reference_unresolved: "A declared token references another variable, and Fidel cannot resolve that reference yet.",
-  token_syntax_unsupported: "A declared token uses a value syntax Fidel cannot compare yet.",
+  token_reference_unresolved: "A declared token references another variable, and Rulaid cannot resolve that reference yet.",
+  token_syntax_unsupported: "A declared token uses a value syntax Rulaid cannot compare yet.",
   applicability_unconfirmed: "The design system was matched to this page automatically, so nothing was confirmed as a violation.",
   theme_anchor_unresolved: "This team has more than one connected repository and none is designated, so no design system could be selected.",
   brand_unresolved: "More than one brand exists and none was requested, so no brand could be selected.",
   design_system_not_configured: "No design system is connected for this repository.",
-  incompatible_action_version: "This Fidel Action is no longer compatible with the Fidel service. Upgrade to Rulaid/action@v3.",
+  incompatible_action_version: "This Rulaid Action is no longer compatible with the Rulaid service. Upgrade to Rulaid/action@v3.",
   result_read_failed: "The validation result could not be read back.",
   run_not_finalized: "The validation did not reach a final state.",
   bypass_scan_incomplete: "The design-system bypass scan did not cover every changed file.",
@@ -28021,7 +28041,7 @@ var FIDEL_COMMENT_MARKER = "<!-- fidel-ci -->";
 var NPM_NAME_RE = /^(@[a-z0-9-]+\/)?[a-z0-9][a-z0-9-_.]*$/;
 var COMPONENT_NAME_RE = /^[A-Z][A-Za-z0-9]*$/;
 var FILE_PATH_RE = /^[a-zA-Z0-9_\-./]+$/;
-function formatComment(results, prior, screenshotUrl, bypass, verdict, designSystem) {
+function formatComment(results, prior, screenshotUrl, bypass, verdict, designSystem, configName = FIDEL_CONFIG_FILE) {
   const successfulResults = results.filter(isSuccessfulResult);
   const failedResults = results.filter((r) => r.status === "failed");
   const lines = [
@@ -28032,7 +28052,7 @@ function formatComment(results, prior, screenshotUrl, bypass, verdict, designSys
   if (verdict) {
     lines.push(formatLaneSection(verdict).trimEnd(), "");
     if (verdict.figma.ran && !verdict.tokens.ran) {
-      lines.push("_Design tokens are not checked in this run. Add `designSystemChecks` to fidel.config.json to check them._", "");
+      lines.push(`_Design tokens are not checked in this run. Add \`designSystemChecks\` to ${configName} to check them._`, "");
     }
   }
   if (designSystem && designSystem.length > 0) {
@@ -28441,7 +28461,7 @@ function isFrameViewportMismatch(frameWidth, viewportWidth) {
 }
 function warnFrameViewportMismatch(frameWidth, viewportWidth) {
   if (!isFrameViewportMismatch(frameWidth, viewportWidth)) return false;
-  console.log(`[fidel-ci] frame_viewport_mismatch frame=${frameWidth} viewport=${viewportWidth}`);
+  console.log(`[rulaid-ci] frame_viewport_mismatch frame=${frameWidth} viewport=${viewportWidth}`);
   return true;
 }
 var SCREEN_NODE_TYPES = /* @__PURE__ */ new Set(["FRAME", "COMPONENT", "INSTANCE"]);
@@ -28591,6 +28611,7 @@ Create one with:
 Or see: https://github.com/Rulaid/action#configuration`
     );
   }
+  const name = import_path2.default.basename(resolvedPath);
   let parsed;
   try {
     parsed = JSON.parse(import_fs2.default.readFileSync(resolvedPath, "utf8"));
@@ -28598,27 +28619,32 @@ Or see: https://github.com/Rulaid/action#configuration`
     throw new Error(`Failed to parse ${resolvedPath}: ${error.message}`);
   }
   if (!isRecord(parsed)) {
-    throw new Error("fidel.config.json must be a JSON object");
+    throw new Error(`${name} must be a JSON object`);
   }
   const { checks, defaults, triggers, designSystemChecks, workspace, projectId } = parsed;
   if (workspace !== void 0 && !isWorkspaceSlug(workspace)) {
     throw new Error(
-      'fidel.config.json "workspace" must be a workspace short name such as "devstaging". Run `npx @rulaid/cli init` to set it, or remove the field.'
+      `${name} "workspace" must be a workspace short name such as "devstaging". Run \`npx @rulaid/cli init\` to set it, or remove the field.`
     );
   }
   if (projectId !== void 0 && !isProjectId(projectId)) {
     throw new Error(
-      `fidel.config.json "projectId" must be a project id (a UUID, the last part of the project's URL in the web app), or remove the field.`
+      `${name} "projectId" must be a project id (a UUID, the last part of the project's URL in the web app), or remove the field.`
     );
   }
   if (checks !== void 0 && !Array.isArray(checks)) {
-    throw new Error('fidel.config.json "checks" must be an array');
+    throw new Error(`${name} "checks" must be an array`);
   }
   const hasFigmaChecks = Array.isArray(checks) && checks.length > 0;
   const hasDesignSystemChecks = Array.isArray(designSystemChecks) && designSystemChecks.length > 0;
   if (!hasFigmaChecks && !hasDesignSystemChecks) {
     throw new Error(
-      'fidel.config.json has no checks.\n\nIt needs a non-empty "checks" array (Figma frames), a non-empty "designSystemChecks" array (design tokens), or both.\n\nSet it up with:\n  npx @rulaid/cli init'
+      `${name} has no checks.
+
+It needs a non-empty "checks" array (Figma frames), a non-empty "designSystemChecks" array (design tokens), or both.
+
+Set it up with:
+  npx @rulaid/cli init`
     );
   }
   const validatedChecks = hasFigmaChecks ? checks.map((value, index) => {
@@ -28734,7 +28760,7 @@ var ConfigVariableRefusedError = class extends Error {
   constructor(variables, mode) {
     const refs = variables.map((name) => `$${name}`).join(", ");
     super(
-      mode === "workflow" ? `fidel.config.json references ${refs}, which Rulaid will not expand: it looks like a credential (by name or by value). A resolved URL is fetched, stored with the run and linked from the pull-request comment, so it must not carry a secret.` : `fidel.config.json references ${refs}, but environment variables are not available to config strings on the Rulaid GitHub App. Use {pr}, {sha} or {branch} instead.`
+      mode === "workflow" ? `Your Rulaid config references ${refs}, which Rulaid will not expand: it looks like a credential (by name or by value). A resolved URL is fetched, stored with the run and linked from the pull-request comment, so it must not carry a secret.` : `Your Rulaid config references ${refs}, but environment variables are not available to config strings on the Rulaid GitHub App. Use {pr}, {sha} or {branch} instead.`
     );
     this.name = "ConfigVariableRefusedError";
     this.variables = variables;
@@ -28822,7 +28848,7 @@ function validateDefaults(value, location) {
 }
 function validateTriggers(value, location) {
   if (!isRecord(value)) {
-    console.warn(`[fidel-ci] ${location} is not an object; ignoring`);
+    console.warn(`[rulaid-ci] ${location} is not an object; ignoring`);
     return void 0;
   }
   const { paths } = value;
@@ -30139,7 +30165,7 @@ async function figmaFetch(url, init, sleep3 = (ms) => new Promise((resolve) => s
     const retryAfter = Number(response.headers.get("retry-after"));
     const waitMs = Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter * 1e3 : RATE_LIMIT_DEFAULT_WAIT_MS * 2 ** attempt;
     if (waitMs > RATE_LIMIT_MAX_WAIT_MS) return response;
-    console.log(`[fidel-ci] Figma rate limit (429); retry ${attempt + 1}/${RATE_LIMIT_RETRIES} in ${Math.round(waitMs / 1e3)}s`);
+    console.log(`[rulaid-ci] Figma rate limit (429); retry ${attempt + 1}/${RATE_LIMIT_RETRIES} in ${Math.round(waitMs / 1e3)}s`);
     await sleep3(waitMs);
   }
 }
@@ -30152,7 +30178,7 @@ async function fetchFigmaVariables(fileKey, figmaToken) {
     const headers = figmaAuthHeaders(figmaToken);
     const response = await figmaFetch(endpoint2, { headers });
     if (!response.ok) {
-      console.log(`[fidel-ci] Variables API returned ${response.status} \u2014 skipping token resolution`);
+      console.log(`[rulaid-ci] Variables API returned ${response.status} \u2014 skipping token resolution`);
       return null;
     }
     const payload = await response.json();
@@ -30169,10 +30195,10 @@ async function fetchFigmaVariables(fileKey, figmaToken) {
         valuesByMode: {}
       });
     }
-    console.log(`[fidel-ci] Loaded ${varMap.size} Figma variables from ${Object.keys(collections).length} collections`);
+    console.log(`[rulaid-ci] Loaded ${varMap.size} Figma variables from ${Object.keys(collections).length} collections`);
     return varMap;
   } catch (err) {
-    console.log("[fidel-ci] Variables API fetch failed:", err);
+    console.log("[rulaid-ci] Variables API fetch failed:", err);
     return null;
   }
 }
@@ -30231,19 +30257,11 @@ async function getFigmaSpecs(fileKey, nodeId, figmaToken) {
   return result.specs;
 }
 
-// src/figma-auth.ts
-var import_path3 = __toESM(require("path"));
-
 // src/page-styles.ts
 var CLI_LOGO_SVG = `<svg width="30" height="30" viewBox="0 0 72 117" fill="none" aria-hidden="true"><path d="M11.2 116.2V20.4C11.2 13.2 12.8 8 16 4.8C19.333 1.6 24.267 0 30.8 0H52.4V15.8H31.6V116.2H11.2ZM0 48.2V33.8H51.8V48.2H0Z" fill="currentColor"></path><path d="M59.417 116C54.617 116 51.35 114.8 49.617 112.4C48.017 110 47.217 107.067 47.217 103.6C47.217 100.4 48.017 97.6 49.617 95.2C51.35 92.8 54.617 91.6 59.417 91.6C63.95 91.6 67.017 92.8 68.617 95.2C70.35 97.6 71.217 100.4 71.217 103.6C71.217 107.067 70.35 110 68.617 112.4C67.017 114.8 63.95 116 59.417 116Z" fill="#6236d4"></path></svg>`;
 var CLI_PAGE_HEADER = `<header class="A-head">${CLI_LOGO_SVG}</header>`;
 
 // src/figma-auth.ts
-var CREDENTIALS_DIR = import_path3.default.join(
-  process.env.HOME || process.env.USERPROFILE || "~",
-  ".fidel"
-);
-var CREDENTIALS_FILE = import_path3.default.join(CREDENTIALS_DIR, "credentials.json");
 var OAUTH_PORT = 19283;
 var OAUTH_REDIRECT_URI = `http://localhost:${OAUTH_PORT}/callback`;
 var FIGMA_AUTH_EDGE_FN = `${SUPABASE_URL}/functions/v1/figma-auth`;
@@ -30260,10 +30278,10 @@ var DEFAULT_TRIGGER_PATHS = [
 function matchesAnyGlob(filePaths, patterns) {
   if (filePaths.length === 0 || patterns.length === 0) return false;
   const expanded = patterns.flatMap(expandBraces);
-  for (const path5 of filePaths) {
-    if (!path5) continue;
+  for (const path6 of filePaths) {
+    if (!path6) continue;
     for (const pat of expanded) {
-      if (matchOne(path5, pat)) return true;
+      if (matchOne(path6, pat)) return true;
     }
   }
   return false;
@@ -30279,9 +30297,9 @@ function expandBraces(pattern) {
   const options = inner.split(",");
   return options.flatMap((opt) => expandBraces(before + opt + after));
 }
-function matchOne(path5, pattern) {
+function matchOne(path6, pattern) {
   const regex = globToRegex(pattern);
-  return regex.test(path5);
+  return regex.test(path6);
 }
 function globToRegex(pattern) {
   let re = "^";
@@ -30352,7 +30370,7 @@ async function requestCiTokens(githubOidcToken) {
 // src/snapshot.ts
 var import_playwright = require("playwright");
 var import_fs3 = __toESM(require("fs"));
-var import_path4 = __toESM(require("path"));
+var import_path3 = __toESM(require("path"));
 
 // src/synthesize-icon-nodes.ts
 var MIN_ICON_AREA = 144;
@@ -32492,7 +32510,7 @@ async function captureSnapshotWithPage(options) {
     navResponse = await page.goto(url, { waitUntil: waitForLoadState, timeout: 3e4 });
   } catch (err) {
     if (waitForLoadState === "networkidle" && err.message?.includes("Timeout")) {
-      console.log("[fidel-ci] networkidle timed out \u2014 page loaded, continuing with snapshot");
+      console.log("[rulaid-ci] networkidle timed out \u2014 page loaded, continuing with snapshot");
     } else {
       throw err;
     }
@@ -32505,23 +32523,23 @@ async function captureSnapshotWithPage(options) {
   }
   await page.waitForTimeout(waitAfterLoadMs);
   const topY = Number(await scrollToTopForSnapshot(page).catch(() => NaN));
-  if (topY !== 0) console.log(`[fidel-ci] WARNING: window.scrollY is ${Number.isFinite(topY) ? topY : "not a number"} before the snapshot`);
+  if (topY !== 0) console.log(`[rulaid-ci] WARNING: window.scrollY is ${Number.isFinite(topY) ? topY : "not a number"} before the snapshot`);
   let layoutSettle;
   if (captureLayoutSettleOn()) {
     layoutSettle = await settleLayout(page);
-    console.log(`[fidel-ci] Layout settle: ${JSON.stringify(layoutSettle)}`);
+    console.log(`[rulaid-ci] Layout settle: ${JSON.stringify(layoutSettle)}`);
   }
   if (botChallengeCheckOn()) {
     const verdict = detectBotChallenge(await readChallengeSignals(page, navResponse));
     if (verdict.challenged) {
-      console.log(`[fidel-ci] Bot-check page detected (${verdict.matched.join(", ")})`);
+      console.log(`[rulaid-ci] Bot-check page detected (${verdict.matched.join(", ")})`);
       await browser.close().catch(() => {
       });
       throw new Error(BOT_PROTECTION_ERROR);
     }
   }
   const iifeSource = import_fs3.default.readFileSync(
-    import_path4.default.join(__dirname, "..", "dist", "snapshot.iife.js"),
+    import_path3.default.join(__dirname, "..", "dist", "snapshot.iife.js"),
     "utf8"
   );
   const domElements = await page.evaluate(`
@@ -32532,9 +32550,9 @@ async function captureSnapshotWithPage(options) {
   let axTree = null;
   try {
     axTree = await extractAXTree(page, { skipScroll: true });
-    console.log(`[fidel-ci] AX tree: ${axTree.semanticNodes.length} semantic nodes, ${axTree.landmarks.length} landmarks, ${axTree.extractionTimeMs}ms`);
+    console.log(`[rulaid-ci] AX tree: ${axTree.semanticNodes.length} semantic nodes, ${axTree.landmarks.length} landmarks, ${axTree.extractionTimeMs}ms`);
   } catch (err) {
-    console.log("[fidel-ci] AX tree extraction skipped:", err.message);
+    console.log("[rulaid-ci] AX tree extraction skipped:", err.message);
   }
   if (axTree && axTree.semanticNodes.length > 0 && containerCaptureLive(options.containerCaptureUntil, Date.now())) {
     try {
@@ -32542,28 +32560,28 @@ async function captureSnapshotWithPage(options) {
       try {
         const { capture, stats } = await captureContainerCapture(cdp, axTree.semanticNodes, { domNodeCount: axTree.domNodeCount });
         if (capture) axTree.containerCapture = capture;
-        console.log(`[fidel-ci] Container capture: ${stats.status}, ${stats.keptNodes} of ${stats.sourceNodes} nodes, ${stats.bytes} bytes, ${stats.elapsedMs}ms`);
+        console.log(`[rulaid-ci] Container capture: ${stats.status}, ${stats.keptNodes} of ${stats.sourceNodes} nodes, ${stats.bytes} bytes, ${stats.elapsedMs}ms`);
       } finally {
         await Promise.race([cdp.detach().catch(() => {
         }), new Promise((resolve) => setTimeout(resolve, 2e3).unref())]);
       }
     } catch {
-      console.log("[fidel-ci] Container capture skipped: no CDP session");
+      console.log("[rulaid-ci] Container capture skipped: no CDP session");
     }
   }
   if (axTree && axTree.semanticNodes.length > 0 && deployedPlatformFontCaptureOn()) {
     try {
       const stats = await capturePlatformFonts(page, axTree.semanticNodes, DEPLOYED_PLATFORM_FONT_LIMITS);
-      console.log(`[fidel-ci] Platform fonts: ${stats.status}, ${stats.withGlyphs} with glyphs, ${stats.failed} failed, ${stats.skipped} skipped, ${stats.elapsedMs}ms`);
+      console.log(`[rulaid-ci] Platform fonts: ${stats.status}, ${stats.withGlyphs} with glyphs, ${stats.failed} failed, ${stats.skipped} skipped, ${stats.elapsedMs}ms`);
     } catch (err) {
-      console.log("[fidel-ci] Platform font capture skipped:", err.message);
+      console.log("[rulaid-ci] Platform font capture skipped:", err.message);
     }
   }
   let fieldPlaceholder;
   if (axTree && axTree.semanticNodes.length > 0 && fieldPlaceholderCaptureOn()) {
     try {
       fieldPlaceholder = await captureFieldPlaceholders(page, axTree.semanticNodes, DEPLOYED_FIELD_PLACEHOLDER_LIMITS);
-      console.log(`[fidel-ci] Field placeholders: ${fieldPlaceholder.status}, ${fieldPlaceholder.read} of ${fieldPlaceholder.fields} read, ${fieldPlaceholder.withPlaceholder} with placeholder, ${fieldPlaceholder.skipped + fieldPlaceholder.unresolved + fieldPlaceholder.failed + fieldPlaceholder.notEligible} unread, ${fieldPlaceholder.elapsedMs}ms`);
+      console.log(`[rulaid-ci] Field placeholders: ${fieldPlaceholder.status}, ${fieldPlaceholder.read} of ${fieldPlaceholder.fields} read, ${fieldPlaceholder.withPlaceholder} with placeholder, ${fieldPlaceholder.skipped + fieldPlaceholder.unresolved + fieldPlaceholder.failed + fieldPlaceholder.notEligible} unread, ${fieldPlaceholder.elapsedMs}ms`);
     } catch (err) {
       const marked = markUnreadFields(axTree.semanticNodes, "error");
       fieldPlaceholder = {
@@ -32582,7 +32600,7 @@ async function captureSnapshotWithPage(options) {
         notEligible: 0,
         elapsedMs: 0
       };
-      console.log("[fidel-ci] Field placeholder capture skipped");
+      console.log("[rulaid-ci] Field placeholder capture skipped");
     }
   }
   try {
@@ -32602,15 +32620,15 @@ async function captureSnapshotWithPage(options) {
           el.naturalState = cap.naturalState;
         }
       }
-      console.log(`[fidel-ci] Captured state evidence for ${countWithStyles} interactive elements`);
+      console.log(`[rulaid-ci] Captured state evidence for ${countWithStyles} interactive elements`);
     }
   } catch (err) {
-    console.log("[fidel-ci] Pseudo-state capture skipped:", err.message);
+    console.log("[rulaid-ci] Pseudo-state capture skipped:", err.message);
   }
   try {
     const scroll = await restoreCaptureScroll(page);
     const moved = Number(scroll.moved);
-    if (moved > 0) console.log(`[fidel-ci] Restored ${Number.isFinite(moved) ? moved : "some"} scroll offset(s) after capture`);
+    if (moved > 0) console.log(`[rulaid-ci] Restored ${Number.isFinite(moved) ? moved : "some"} scroll offset(s) after capture`);
   } catch {
   }
   return { elements: domElements, axTree, page, browser, ...layoutSettle ? { layoutSettle } : {}, ...fieldPlaceholder ? { fieldPlaceholder } : {} };
@@ -32665,7 +32683,7 @@ async function captureAnnotatedScreenshot(url, diffs, outputPath, viewport = { w
     const header = document.createElement("div");
     header.style.cssText = "margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid #334155;";
     header.innerHTML = `
-      <div style="font: bold 16px/1.2 system-ui; color: #fff; margin-bottom: 4px;">Fidel Validation</div>
+      <div style="font: bold 16px/1.2 system-ui; color: #fff; margin-bottom: 4px;">Rulaid Validation</div>
       <div style="color: #94a3b8; font-size: 11px;">${diffs2.length} issues annotated below</div>
     `;
     legend.appendChild(header);
@@ -32738,7 +32756,10 @@ async function captureAnnotatedScreenshot(url, diffs, outputPath, viewport = { w
 // src/main.ts
 async function run() {
   try {
-    const configPath = core.getInput("config-path") || "fidel.config.json";
+    const configInput = core.getInput("config-path");
+    const configPath = configInput || repoConfigFile(".");
+    const configNote = configInput ? null : ignoredConfigNote(".");
+    if (configNote) core.notice(configNote);
     const githubToken = core.getInput("github-token");
     const failOnScore = parseIntegerInput(core.getInput("fail-on-score") || "0", "fail-on-score");
     const failOnDriftInput = core.getInput("fail-on-drift");
@@ -32752,10 +32773,10 @@ async function run() {
       emitReport(reportActionRun({ kind: "skipped" }));
       return;
     }
-    console.log("[fidel-ci] Requesting authentication tokens...");
+    console.log("[rulaid-ci] Requesting authentication tokens...");
     const oidcToken = await requestGitHubOidcToken();
     const { figmaAccessToken, supabaseAccessToken, actionCapabilities } = await requestCiTokens(oidcToken);
-    console.log("[fidel-ci] Authenticated successfully.");
+    console.log("[rulaid-ci] Authenticated successfully.");
     const figmaAvailable = typeof figmaAccessToken === "string" && figmaAccessToken.length > 0;
     let figmaChecks = config.checks;
     if (figmaChecks.length > 0 && !figmaAvailable) {
@@ -32767,19 +32788,19 @@ async function run() {
     const captureActivation = containerCaptureActivation(actionCapabilities, Date.now());
     if (captureActivation.on) {
       core.setSecret(captureActivation.grant);
-      console.log("[fidel-ci] Container capture: activated by the server");
-    } else if (captureActivation.reason !== "absent") console.log(`[fidel-ci] Container capture: off (${captureActivation.reason})`);
+      console.log("[rulaid-ci] Container capture: activated by the server");
+    } else if (captureActivation.reason !== "absent") console.log(`[rulaid-ci] Container capture: off (${captureActivation.reason})`);
     const containerCapture = captureActivation.on ? { until: captureActivation.until, grant: captureActivation.grant } : void 0;
     const resolvedChecks = figmaChecks.map((check) => resolveCheck(check, config.defaults, templateVariables));
     for (const check of config.checks) {
       if (check.steps !== void 0) {
         core.setFailed(
-          `[FLOW_NOT_YET_ENABLED] Check "${check.name}" contains a reserved "steps" field. Flow validation is not yet enabled. Remove "steps" from your fidel.config.json to unblock this check.`
+          `[FLOW_NOT_YET_ENABLED] Check "${check.name}" contains a reserved "steps" field. Flow validation is not yet enabled. Remove "steps" from your ${path5.basename(configPath)} to unblock this check.`
         );
         return;
       }
     }
-    console.log(`[fidel-ci] Loaded ${resolvedChecks.length} checks from ${configPath}`);
+    console.log(`[rulaid-ci] Loaded ${resolvedChecks.length} checks from ${configPath}`);
     const triggerPatterns = config.triggers?.paths ?? Array.from(DEFAULT_TRIGGER_PATHS);
     const changedFilesResult = getChangedFiles();
     if (changedFilesResult.ok) {
@@ -32796,7 +32817,7 @@ async function run() {
         });
         return;
       }
-      console.log(`[fidel-ci] ${changedFilesResult.files.length} changed file(s); ${triggerPatterns.length} pattern(s) \u2014 running checks.`);
+      console.log(`[rulaid-ci] ${changedFilesResult.files.length} changed file(s); ${triggerPatterns.length} pattern(s) \u2014 running checks.`);
     } else {
       core.notice(`Path filter disabled (${changedFilesResult.reason}); running all checks`);
     }
@@ -32807,7 +32828,7 @@ async function run() {
     }
     let dsResults = [];
     if (dsChecks.length > 0) {
-      console.log(`[fidel-ci] Running ${dsChecks.length} design-system check(s)`);
+      console.log(`[rulaid-ci] Running ${dsChecks.length} design-system check(s)`);
       try {
         const pr = github2.context.payload.pull_request;
         dsResults = await runDesignSystemChecks({
@@ -32839,21 +32860,21 @@ async function run() {
     if (firstSuccess && firstFindings.length > 0) {
       try {
         const screenshotPath = "/tmp/fidel-annotated.png";
-        console.log("[fidel-ci] Capturing annotated screenshot...");
+        console.log("[rulaid-ci] Capturing annotated screenshot...");
         await captureAnnotatedScreenshot(
           firstSuccess.previewUrl,
           firstFindings,
           screenshotPath
         );
-        console.log(`[fidel-ci] Screenshot saved to ${screenshotPath}`);
+        console.log(`[rulaid-ci] Screenshot saved to ${screenshotPath}`);
       } catch (err) {
-        console.error("[fidel-ci] Screenshot capture failed (non-fatal):", err.message);
+        console.error("[rulaid-ci] Screenshot capture failed (non-fatal):", err.message);
       }
     }
     const comment = await preparePullRequestComment(githubToken, results, screenshotUrl, {
       supabaseAccessToken,
       changedFilesResult
-    }, dsResults);
+    }, dsResults, path5.basename(configPath));
     const bypassIncomplete = comment.bypassIncomplete;
     const enforcement = resolveActionDriftEnforcement({
       failOnDriftInput,
@@ -32918,7 +32939,7 @@ async function run() {
       }
     }
   } catch (error) {
-    console.error("[fidel-ci] Fatal error:", error.message || String(error));
+    console.error("[rulaid-ci] Fatal error:", error.message || String(error));
     emitReport(reportActionRun({ kind: "fatal" }));
     core.setFailed("Rulaid validation failed. Check the logs for details.");
   }
@@ -32995,7 +33016,7 @@ async function writeJobSummary(c, ctx) {
     }
     await core.summary.addRaw(lines.join("\n")).write();
   } catch (err) {
-    console.log(`[fidel-ci] Could not write job summary (non-fatal): ${err.message}`);
+    console.log(`[rulaid-ci] Could not write job summary (non-fatal): ${err.message}`);
   }
 }
 async function requestGitHubOidcToken() {
@@ -33031,7 +33052,7 @@ function getChangedFiles() {
       return { ok: true, files: parseDiffLines(diff), mode: "merge-base" };
     } catch (err) {
       console.log(
-        `[fidel-ci] merge-base diff failed (${err.message}); trying HEAD~1 fallback`
+        `[rulaid-ci] merge-base diff failed (${err.message}); trying HEAD~1 fallback`
       );
     }
   }
@@ -33076,12 +33097,12 @@ async function recordSkipTelemetry(supabaseAccessToken, metadata) {
     });
     if (!resp.ok) {
       console.warn(
-        `[fidel-ci] telemetry insert non-OK (${resp.status}); ignoring`
+        `[rulaid-ci] telemetry insert non-OK (${resp.status}); ignoring`
       );
     }
   } catch (err) {
     console.warn(
-      `[fidel-ci] telemetry insert failed (non-fatal): ${err.message}`
+      `[rulaid-ci] telemetry insert failed (non-fatal): ${err.message}`
     );
   }
 }
@@ -33101,7 +33122,7 @@ function getTemplateVariables() {
 }
 async function runCheck(check, figmaToken, pipelineUrl, supabaseToken, containerCapture) {
   const startedAt = Date.now();
-  console.log(`[fidel-ci] Running check "${check.name}"`);
+  console.log(`[rulaid-ci] Running check "${check.name}"`);
   try {
     const parsedFigmaUrl = parseFigmaUrl(check.figma);
     if (!parsedFigmaUrl) {
@@ -33118,7 +33139,7 @@ async function runCheck(check, figmaToken, pipelineUrl, supabaseToken, container
     }
     const frameWidth = figmaSpecs[0]?.boundingBox?.width;
     const viewportMode = readViewportFromFrameMode(
-      core.getInput("viewport-from-frame") || process.env.FIDEL_VIEWPORT_FROM_FRAME
+      core.getInput("viewport-from-frame") || customerEnv("VIEWPORT_FROM_FRAME")
     );
     let captureViewport = check.viewport;
     if (!check.viewportExplicit) {
@@ -33129,7 +33150,7 @@ async function runCheck(check, figmaToken, pipelineUrl, supabaseToken, container
         fallbackWidth: check.viewport.width,
         frameTopLevel
       });
-      if (decision.logLine) console.log(`[fidel-ci] ${decision.logLine}`);
+      if (decision.logLine) console.log(`[rulaid-ci] ${decision.logLine}`);
       captureViewport = { width: decision.captureWidth, height: check.viewport.height };
     }
     if (typeof frameWidth === "number") {
@@ -33158,7 +33179,7 @@ async function runCheck(check, figmaToken, pipelineUrl, supabaseToken, container
     );
     const elapsedMs = Date.now() - startedAt;
     console.log(
-      `[fidel-ci] "${check.name}" scored ${pipeline.score}/100 with ${pipeline.totalDiffs} issue(s) in ${pipeline.meta.pipelineMs}ms`
+      `[rulaid-ci] "${check.name}" scored ${pipeline.score}/100 with ${pipeline.totalDiffs} issue(s) in ${pipeline.meta.pipelineMs}ms`
     );
     let reportUrl;
     try {
@@ -33180,7 +33201,7 @@ async function runCheck(check, figmaToken, pipelineUrl, supabaseToken, container
         });
       }
     } catch (err) {
-      console.log(`[fidel-ci] Save run failed (non-fatal): ${err.message}`);
+      console.log(`[rulaid-ci] Save run failed (non-fatal): ${err.message}`);
     }
     return {
       status: "success",
@@ -33193,7 +33214,7 @@ async function runCheck(check, figmaToken, pipelineUrl, supabaseToken, container
     };
   } catch (error) {
     const message = error.message || String(error);
-    console.error(`[fidel-ci] Check "${check.name}" failed:`, message);
+    console.error(`[rulaid-ci] Check "${check.name}" failed:`, message);
     core.warning(`Check "${check.name}" failed. See logs for details.`);
     const errorPayload = error.pipelineErrorPayload ?? void 0;
     if (supabaseToken) {
@@ -33207,7 +33228,7 @@ async function runCheck(check, figmaToken, pipelineUrl, supabaseToken, container
         errorMessage: sanitizeErrorMessage(message),
         projectId: check.projectId
       }).catch((err) => {
-        console.log(`[fidel-ci] Failed to save error run (non-fatal): ${err.message}`);
+        console.log(`[rulaid-ci] Failed to save error run (non-fatal): ${err.message}`);
       });
     }
     const commentError = (errorPayload ?? classifyUnstructuredError(message))?.userMessage ?? sanitizeErrorMessage(message);
@@ -33223,10 +33244,10 @@ async function runCheck(check, figmaToken, pipelineUrl, supabaseToken, container
     };
   }
 }
-async function preparePullRequestComment(githubToken, results, screenshotUrl, bypassCtx, designSystem) {
+async function preparePullRequestComment(githubToken, results, screenshotUrl, bypassCtx, designSystem, configName) {
   const pullRequest = github2.context.payload.pull_request;
   if (!pullRequest) {
-    console.log("[fidel-ci] No pull request context detected; skipping comment");
+    console.log("[rulaid-ci] No pull request context detected; skipping comment");
     return { publish: async () => {
     } };
   }
@@ -33241,11 +33262,11 @@ async function preparePullRequestComment(githubToken, results, screenshotUrl, by
     prior = await readPriorState(githubToken, repository, pullRequest.number);
     if (prior) {
       console.log(
-        `[fidel-ci] Prior state: ${prior.accepted.size} accepted, ${prior.ignored.size} ignored`
+        `[rulaid-ci] Prior state: ${prior.accepted.size} accepted, ${prior.ignored.size} ignored`
       );
     }
   } catch (err) {
-    console.log(`[fidel-ci] Could not read prior comment state: ${err.message}`);
+    console.log(`[rulaid-ci] Could not read prior comment state: ${err.message}`);
   }
   let bypassFindings = [];
   let bypassIncomplete;
@@ -33261,11 +33282,11 @@ async function preparePullRequestComment(githubToken, results, screenshotUrl, by
         githubToken
       });
       if (dedup.matchedSha === headSha && dedup.authorIsBot) {
-        console.log(`[fidel-ci] Bypass scan skipped (cached for sha ${headSha.slice(0, 7)})`);
+        console.log(`[rulaid-ci] Bypass scan skipped (cached for sha ${headSha.slice(0, 7)})`);
         dedupHit = true;
       }
     } catch (err) {
-      console.log(`[fidel-ci] Bypass dedup check failed (non-fatal): ${err.message}`);
+      console.log(`[rulaid-ci] Bypass dedup check failed (non-fatal): ${err.message}`);
     }
     if (!dedupHit && installationId && headSha) {
       try {
@@ -33279,14 +33300,14 @@ async function preparePullRequestComment(githubToken, results, screenshotUrl, by
         if (bypass.ok) {
           bypassFindings = bypass.findings;
           if (bypass.meta.incomplete) bypassIncomplete = bypass.meta.incomplete;
-          console.log(`[fidel-ci] Bypass scan: ${bypassFindings.length} finding(s)`);
+          console.log(`[rulaid-ci] Bypass scan: ${bypassFindings.length} finding(s)`);
         } else {
           bypassIncomplete = { reason: `Bypass detect call failed (HTTP ${bypass.status})` };
-          console.log(`[fidel-ci] Bypass detect HTTP ${bypass.status}: ${bypass.detail}`);
+          console.log(`[rulaid-ci] Bypass detect HTTP ${bypass.status}: ${bypass.detail}`);
         }
       } catch (err) {
         bypassIncomplete = { reason: "Bypass detect call errored" };
-        console.log(`[fidel-ci] Bypass detect threw (non-fatal): ${err.message}`);
+        console.log(`[rulaid-ci] Bypass detect threw (non-fatal): ${err.message}`);
       }
     }
   }
@@ -33297,9 +33318,9 @@ async function preparePullRequestComment(githubToken, results, screenshotUrl, by
         bypassFindings,
         bypassHeadSha: headSha,
         bypassIncomplete
-      }, verdict, designSystem);
+      }, verdict, designSystem, configName);
       const commentId = await postOrUpdateComment(githubToken, repository, pullRequest.number, commentBody);
-      console.log(`[fidel-ci] Updated PR comment ${commentId}`);
+      console.log(`[rulaid-ci] Updated PR comment ${commentId}`);
     }
   };
 }
@@ -33318,12 +33339,12 @@ async function waitForUrl(url) {
       return;
     }
     console.log(
-      `[fidel-ci] Preview URL not ready yet (${attempt}/20): ${url}. Retrying in ${Math.round(delayMs / 1e3)}s`
+      `[rulaid-ci] Preview URL not ready yet (${attempt}/20): ${url}. Retrying in ${Math.round(delayMs / 1e3)}s`
     );
     await sleep2(delayMs);
     delayMs = Math.min(Math.round(delayMs * 1.5), 3e4);
   }
-  console.log(`[fidel-ci] Proceeding even though preview URL never returned a ready status: ${url}`);
+  console.log(`[rulaid-ci] Proceeding even though preview URL never returned a ready status: ${url}`);
 }
 async function isUrlReady(url) {
   const methods = ["HEAD", "GET"];

@@ -6,9 +6,9 @@ branding:
 
 inputs:
   config-path:
-    description: 'Path to fidel.config.json'
+    description: 'Path to the config file. Unset: rulaid.config.json, else fidel.config.json'
     required: false
-    default: 'fidel.config.json'
+    # No default, so an unset input can pick whichever file the repository has.
   github-token:
     description: 'GitHub token used to create or update the PR comment'
     required: false
@@ -20,7 +20,7 @@ inputs:
     # distinguishable from an explicit 'false', or every existing consumer of
     # fail-on-score would look like a conflicting configuration and be ignored.
   viewport-from-frame:
-    description: 'When a check does not set a viewport, open the browser at the Figma frame width. off (default), shadow, or on. FIDEL_VIEWPORT_FROM_FRAME is the same switch.'
+    description: 'When a check does not set a viewport, open the browser at the Figma frame width. off (default), shadow, or on. RULAID_VIEWPORT_FROM_FRAME is the same switch.'
     required: false
   fail-on-score:
     description: 'DEPRECATED, use fail-on-drift. Fail the action if any successful check scores below this value (0-100). Ignored when fail-on-drift is set.'

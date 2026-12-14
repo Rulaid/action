@@ -42,13 +42,14 @@ Get started at **[usefidel.com](https://usefidel.com)**.
 Scaffold a config file and the workflow:
 
 ```bash
-npx usefidel init
+npx @rulaid/cli init
 ```
 
 ## Configuration
 
-Rulaid reads **`fidel.config.json`** from the root of your repository. When it is
-missing, the action fails with a link back to this section.
+Rulaid reads **`rulaid.config.json`** from the root of your repository, or
+`fidel.config.json` if that is the one you have. With both, `rulaid.config.json` wins.
+When neither exists, the action fails with a link back to this section.
 
 ```json
 {
@@ -84,7 +85,7 @@ missing, the action fails with a link back to this section.
 ### `designSystemChecks[]` — design-system compliance
 
 Checks your components against a designated brand context rather than a single Figma
-frame. This leg runs through the Fidel GitHub App. Set it up with `npx usefidel init`.
+frame. This leg runs through the Fidel GitHub App. Set it up with `npx @rulaid/cli init`.
 
 A `designSystemChecks` entry takes the same optional `projectId`.
 
@@ -92,7 +93,7 @@ A `designSystemChecks` entry takes the same optional `projectId`.
 
 Without one, CI runs belong to no project and do not show in the web app. Set the
 top-level `projectId` to the id in the project's address (`/projects/<id>`), or run
-`npx usefidel link --project <id>` (or `init --project <id>`) to write it for you.
+`npx @rulaid/cli link --project <id>` (or `init --project <id>`) to write it for you.
 The id must belong to your team, otherwise the run is refused with `project_not_found`.
 
 ```json
@@ -113,7 +114,7 @@ pull request touches a frontend file:
 **/*.{ts,tsx,js,jsx,mjs,cjs,css,scss,sass,less,html,vue,svelte}
 ```
 
-A pull request that changes **only** `fidel.config.json` will therefore not trigger a
+A pull request that changes **only** `rulaid.config.json` will therefore not trigger a
 run. To see your first check, include a frontend file in the same pull request.
 
 Override the default with your own globs:
@@ -159,7 +160,7 @@ appear in a fetched URL, a stored run and a pull-request comment.
 
 | Input | Default | Description |
 |---|---|---|
-| `config-path` | `fidel.config.json` | Path to the config file. |
+| `config-path` | `rulaid.config.json`, else `fidel.config.json` | Path to the config file. |
 | `github-token` | `${{ github.token }}` | Token used to create or update the pull-request comment. |
 | `fail-on-drift` | unset (off) | Block the pull request when Rulaid confirms a violation — drift or off-token — against a fully verified result. An **incomplete** result blocks regardless of this input — see below. |
 | `fail-on-score` | `0` | **Deprecated — use `fail-on-drift`.** Fail the action when a successful check scores below this value (0–100). `0` never fails on score. Ignored when `fail-on-drift` is set. |
